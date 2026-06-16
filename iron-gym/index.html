@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCO Auditoría — Iron Gym Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0F0F0E;--ink2:#3D3C38;--ink3:#7A7870;
+  --paper:#FAFAF8;--surface:#F3F2EE;--line:#E4E2DB;
+  --ember:#C8421A;--ember-light:#FDF0EC;
+  --gold:#B07D2A;--gold-bg:#FBF5E8;
+  --green:#2A6B3C;--green-bg:#EAF5EE;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --sidebar:240px;
+}
+[data-theme="dark"]{
+  --ink:#F0EEE8;--ink2:#C8C4BC;--ink3:#7A7870;
+  --paper:#141412;--surface:#1E1D1A;--line:#2A2925;
+  --ember-light:#2A1510;--gold-bg:#1E1A0E;--green-bg:#0E1A12;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--ember);width:0%;z-index:1000;transition:width .1s}
+.tools{position:fixed;top:18px;right:20px;z-index:999;display:flex;gap:8px}
+.tool-btn{background:var(--surface);border:1px solid var(--line);color:var(--ink2);padding:7px 14px;font-size:12px;font-family:var(--mono);cursor:pointer;border-radius:2px;transition:all .2s}
+.tool-btn:hover{background:var(--ember);color:#fff;border-color:var(--ember)}
+.sidebar{position:fixed;left:0;top:0;width:var(--sidebar);height:100vh;background:var(--surface);border-right:1px solid var(--line);padding:28px 0;overflow-y:auto;z-index:100}
+.sidebar-logo{padding:0 20px 20px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.sidebar-logo-mark{font-family:var(--serif);font-size:18px;color:var(--ember)}
+.sidebar-logo-sub{font-size:10px;color:var(--ink3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.nav-item{display:block;padding:8px 20px;font-size:12px;color:var(--ink3);text-decoration:none;border-left:2px solid transparent;transition:all .15s;font-family:var(--mono)}
+.nav-item:hover,.nav-item.active{color:var(--ember);border-left-color:var(--ember);background:var(--ember-light)}
+.nav-section{padding:12px 20px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--line);font-family:var(--mono)}
+.main{margin-left:var(--sidebar);min-height:100vh}
+.cover{background:var(--ink);color:#fff;padding:72px 56px 64px;position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;top:-60px;right:-60px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#C8421A18 0%,transparent 70%);pointer-events:none}
+.cover::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--ember),transparent)}
+.package-tag{display:inline-block;background:var(--ember);color:#fff;font-family:var(--mono);font-size:10px;padding:5px 12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px}
+.cover-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.cover-eyebrow::before{content:'';width:32px;height:1px;background:var(--ember)}
+.cover h1{font-family:var(--serif);font-size:clamp(40px,5vw,60px);line-height:1.08;color:#fff;margin-bottom:8px}
+.cover h1 em{font-style:italic;color:#E8856A}
+.cover-sub{font-size:15px;color:#A09E98;margin-bottom:52px;max-width:520px}
+.cover-meta{display:flex;gap:40px;flex-wrap:wrap;border-top:1px solid #1E1E1C;padding-top:24px}
+.cmi{display:flex;flex-direction:column;gap:3px}
+.cml{font-size:10px;color:#4A4A46;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.cmv{font-size:14px;color:#D4D2CC;font-weight:500}
+.hero-dash{background:var(--surface);border-bottom:1px solid var(--line);padding:48px 56px}
+.hero-grid{display:grid;grid-template-columns:260px 1fr;gap:48px;align-items:center}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.gauge-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3)}
+.critical-cards{display:flex;flex-direction:column;gap:10px}
+.crit-card{background:var(--paper);border:1px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start}
+.crit-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.dot-red{background:var(--ember)}.dot-amber{background:var(--gold)}.dot-green{background:var(--green)}
+.crit-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.crit-desc{font-size:12px;color:var(--ink2);line-height:1.5}
+.verdict{background:var(--ink);color:#fff;padding:24px 56px;border-bottom:3px solid var(--ember)}
+.verdict-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--ember);margin-bottom:8px}
+.verdict-text{font-family:var(--serif);font-size:18px;line-height:1.5;color:#F0EEE8;max-width:760px}
+.stat-strip{display:flex;background:var(--paper);border-bottom:1px solid var(--line)}
+.stat-strip-item{flex:1;padding:18px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.stat-strip-item:last-child{border-right:none}
+.ssl{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.ssv{font-family:var(--serif);font-size:28px;color:var(--ink)}
+.ssv.red{color:var(--ember)}.ssv.amber{color:var(--gold)}.ssv.grn{color:var(--green)}
+.content{padding:56px}
+.filter-bar{display:flex;gap:8px;margin-bottom:32px;flex-wrap:wrap}
+.filter-btn{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink3);cursor:pointer;border-radius:2px;transition:all .15s}
+.filter-btn.active,.filter-btn:hover{background:var(--ember);color:#fff;border-color:var(--ember)}
+.section{margin-bottom:64px}
+.sec-header{display:flex;align-items:baseline;gap:14px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.sec-title{font-family:var(--serif);font-size:30px;color:var(--ink);flex:1}
+.crit-badge{font-family:var(--mono);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;padding:4px 10px;border-radius:2px}
+.cb-alta{background:#FDE8E3;color:#8B2A14}
+.cb-media{background:var(--gold-bg);color:#7A5510}
+.cb-baja{background:var(--green-bg);color:#1A4D28}
+.findings{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.finding{background:var(--paper);border:1px solid var(--line);padding:16px 18px;display:grid;grid-template-columns:36px 1fr auto;gap:12px 14px;align-items:start;transition:border-color .15s}
+.finding:hover{border-color:var(--ember)}
+.finding-icon{width:36px;height:36px;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:15px}
+.finding-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.finding-desc{font-size:13px;color:var(--ink2);line-height:1.6}
+.finding-sev{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:2px;white-space:nowrap}
+.sev-critico{background:#FDE8E3;color:#8B2A14}
+.sev-medio{background:var(--gold-bg);color:#7A5510}
+.sev-ok{background:var(--green-bg);color:#1A4D28}
+.finding[data-sev="critico"]{border-left:3px solid var(--ember)}
+.finding[data-sev="medio"]{border-left:3px solid var(--gold)}
+.finding[data-sev="ok"]{border-left:3px solid var(--green)}
+.fin-table{width:100%;border-collapse:collapse;margin-bottom:24px}
+.fin-table th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.fin-table td{font-size:13px;color:var(--ink2);padding:11px 12px;border-bottom:1px solid var(--line)}
+.fin-table tr.total td{font-weight:700;color:var(--ink);border-top:2px solid var(--ink);border-bottom:none}
+.fin-table .amount{font-family:var(--mono);font-size:13px;text-align:right}
+.fin-table .neg{color:var(--ember)}
+.fin-table .pos{color:var(--green)}
+.cell-bad{background:#FDE8E333;color:#8B2A14;font-weight:600}
+.cell-ok{background:#EAF5EE33;color:#1A4D28;font-weight:600}
+.cell-warn{background:#FBF5E833;color:#7A5510;font-weight:600}
+.bench-table{width:100%;border-collapse:collapse;font-size:12px}
+.bench-table th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);padding:9px 12px;border-bottom:2px solid var(--ink);background:var(--surface);text-align:left}
+.bench-table td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:8px}
+.ag-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ag-label::after{content:'';flex:1;height:1px;background:var(--line)}
+.ag-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.ag-list li{font-size:13px;color:var(--ink2);padding-left:16px;position:relative;line-height:1.55}
+.ag-list li::before{content:'→';position:absolute;left:0;color:var(--ember)}
+.legal-box{background:var(--surface);border:1px solid var(--line);padding:20px 24px;margin-bottom:20px}
+.legal-alert{background:#FDE8E3;border-left:3px solid var(--ember);padding:14px 18px;margin-bottom:12px}
+.legal-alert-title{font-size:13px;font-weight:600;color:#8B2A14;margin-bottom:4px}
+.legal-alert-desc{font-size:12px;color:#8B2A14;line-height:1.55}
+.legal-ok{background:var(--green-bg);border-left:3px solid var(--green);padding:14px 18px;margin-bottom:12px}
+.legal-ok-title{font-size:13px;font-weight:600;color:#1A4D28;margin-bottom:4px}
+.legal-ok-desc{font-size:12px;color:#1A4D28;line-height:1.55}
+.opp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.opp-card{background:var(--paper);border:1px solid var(--line);padding:18px;position:relative;overflow:hidden}
+.opp-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--ember)}
+.opp-num{font-family:var(--mono);font-size:32px;color:var(--line);position:absolute;right:14px;top:10px;line-height:1}
+.opp-area{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:6px}
+.opp-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.opp-desc{font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:10px}
+.opp-tags{display:flex;gap:6px;flex-wrap:wrap}
+.kc-tag{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:2px}
+.tag-alto{background:#FDE8E3;color:#8B2A14}
+.tag-medio{background:var(--gold-bg);color:#7A5510}
+.tag-bajo{background:var(--green-bg);color:#1A4D28}
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kanban-col-header{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:10px 14px;margin-bottom:12px;border-bottom:2px solid}
+.kanban-col:nth-child(1) .kanban-col-header{color:var(--ember);border-color:var(--ember)}
+.kanban-col:nth-child(2) .kanban-col-header{color:var(--gold);border-color:var(--gold)}
+.kanban-col:nth-child(3) .kanban-col-header{color:var(--green);border-color:var(--green)}
+.kanban-card{background:var(--paper);border:1px solid var(--line);padding:14px 16px;margin-bottom:10px}
+.kc-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px}
+.kc-desc{font-size:12px;color:var(--ink2);line-height:1.55;margin-bottom:10px}
+.kc-tags{display:flex;gap:6px;flex-wrap:wrap}
+.chart-wrap{background:var(--paper);border:1px solid var(--line);padding:24px;margin-bottom:24px}
+.chart-title{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:16px}
+.strategic-plan{background:var(--ink);color:#fff;padding:40px 48px;margin-top:24px}
+.strategic-plan h3{font-family:var(--serif);font-size:24px;color:#fff;margin-bottom:16px}
+.strategic-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:24px}
+.phase{border-top:2px solid var(--ember);padding-top:14px}
+.phase-name{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ember);text-transform:uppercase;margin-bottom:6px}
+.phase-title{font-family:var(--serif);font-size:18px;color:#fff;margin-bottom:8px}
+.phase-desc{font-size:12px;color:#A09E98;line-height:1.55}
+.footer{background:var(--surface);border-top:1px solid var(--line);padding:32px 56px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.footer-brand{font-family:var(--serif);font-size:20px;color:var(--ember)}
+.footer-brand span{font-family:var(--mono);font-size:11px;color:var(--ink3);display:block;margin-top:2px}
+.footer-upsell{background:var(--ember);color:#fff;padding:12px 22px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--sans)}
+@media(max-width:1100px){.sidebar{display:none}.main{margin-left:0}.hero-grid{grid-template-columns:1fr}.kanban{grid-template-columns:1fr}.actions-grid{grid-template-columns:1fr}.strategic-plan-grid{grid-template-columns:1fr}.cover,.hero-dash,.verdict,.content,.footer,.strategic-plan{padding-left:24px;padding-right:24px}}
+@media print{.sidebar,.tools,#progress-bar,.filter-bar,.footer-upsell{display:none!important}.main{margin-left:0}.finding{display:grid!important}@page{size:A4;margin:13mm}}
+</style>
+</head>
+<body data-theme="light">
+<div id="progress-bar"></div>
+<div class="tools">
+  <button class="tool-btn" onclick="toggleTheme()">◐ Modo</button>
+  <button class="tool-btn" onclick="window.print()">↓ PDF</button>
+</div>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">MCO</div>
+    <div class="sidebar-logo-sub">Auditoría Premium</div>
+  </div>
+  <span class="nav-section">Resumen</span>
+  <a href="#hero" class="nav-item" data-sec="hero">Dashboard</a>
+  <a href="#veredicto" class="nav-item" data-sec="veredicto">Veredicto</a>
+  <span class="nav-section">Análisis</span>
+  <a href="#operativo" class="nav-item" data-sec="operativo">01 · Operativo</a>
+  <a href="#financiero" class="nav-item" data-sec="financiero">02 · Financiero</a>
+  <a href="#marketing" class="nav-item" data-sec="marketing">03 · Marketing</a>
+  <a href="#legal" class="nav-item" data-sec="legal">04 · Legal</a>
+  <a href="#riesgos" class="nav-item" data-sec="riesgos">05 · Riesgos</a>
+  <span class="nav-section">Estrategia</span>
+  <a href="#benchmark" class="nav-item" data-sec="benchmark">06 · Benchmark</a>
+  <a href="#competidores" class="nav-item" data-sec="competidores">07 · Competidores</a>
+  <a href="#oportunidades" class="nav-item" data-sec="oportunidades">08 · Oportunidades</a>
+  <a href="#plan" class="nav-item" data-sec="plan">09 · Plan 6 meses</a>
+  <a href="#transformacion" class="nav-item" data-sec="transformacion">10 · Transformación</a>
+</nav>
+
+<main class="main">
+
+<div class="cover" id="hero">
+  <div class="package-tag">Auditoría Premium · $1,250 USD</div>
+  <div class="cover-eyebrow">Reporte de Auditoría Empresarial Integral</div>
+  <h1>Iron Gym<br><em>Premium</em></h1>
+  <p class="cover-sub">Auditoría integral con plan estratégico de transformación a 6 meses · Análisis competitivo ampliado · Acompañamiento ejecutivo</p>
+  <div class="cover-meta">
+    <div class="cmi"><span class="cml">Cliente</span><span class="cmv">Miguel Ferreira</span></div>
+    <div class="cmi"><span class="cml">Sector</span><span class="cmv">Fitness / Gimnasio</span></div>
+    <div class="cmi"><span class="cml">Ubicación</span><span class="cmv">Bella Vista, Santo Domingo</span></div>
+    <div class="cmi"><span class="cml">Antigüedad</span><span class="cmv">3 años operando</span></div>
+    <div class="cmi"><span class="cml">Fecha</span><span class="cmv">Junio 2026</span></div>
+  </div>
+</div>
+
+<div class="hero-dash">
+  <div class="hero-grid">
+    <div class="gauge-wrap">
+      <svg width="220" height="140" viewBox="0 0 220 140">
+        <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#C8421A"/><stop offset="50%" style="stop-color:#B07D2A"/><stop offset="100%" style="stop-color:#2A6B3C"/></linearGradient></defs>
+        <path d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="#E4E2DB" stroke-width="14" stroke-linecap="round"/>
+        <path id="gauge-fill" d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+        <line id="gauge-needle" x1="110" y1="120" x2="110" y2="38" stroke="#B07D2A" stroke-width="2.5" stroke-linecap="round" style="transform-origin:110px 120px;transform:rotate(-90deg);transition:transform 1.5s cubic-bezier(.34,1.56,.64,1)"/>
+        <circle cx="110" cy="120" r="6" fill="#B07D2A"/>
+        <text x="110" y="108" text-anchor="middle" font-family="DM Serif Display,serif" font-size="32" fill="currentColor" id="gauge-num">0</text>
+        <text x="110" y="122" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#7A7870">SCORE EMPRESARIAL</text>
+      </svg>
+      <div class="gauge-label">Salud empresarial global</div>
+    </div>
+    <div class="critical-cards">
+      <div class="crit-card">
+        <div class="crit-dot dot-red"></div>
+        <div><div class="crit-title">Churn de 12% mensual — fuga silenciosa de clientes</div><div class="crit-desc">12 de cada 100 miembros cancelan cada mes. El estándar para gimnasios de mid-market en RD es 4–7%. Esa diferencia representa RD$45,000–80,000/mes en ingresos perdidos.</div></div>
+      </div>
+      <div class="crit-card">
+        <div class="crit-dot dot-amber"></div>
+        <div><div class="crit-title">Ingreso por miembro 28% por debajo del potencial</div><div class="crit-desc">Sin upsells (PT, nutrición, suplementos, ropa), el ingreso promedio por miembro está plano. Los gimnasios líderes generan 35–45% del revenue de servicios complementarios.</div></div>
+      </div>
+      <div class="crit-card">
+        <div class="crit-dot dot-amber"></div>
+        <div><div class="crit-title">Dependencia de tráfico orgánico — sin sistema de adquisición pagada</div><div class="crit-desc">100% de nuevos miembros vienen de referidos y caminata orgánica. Sin pauta digital activa, el crecimiento depende de variables fuera de control.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="verdict" id="veredicto">
+  <div class="verdict-label">Veredicto del consultor</div>
+  <div class="verdict-text">Iron Gym Premium es un gimnasio bien posicionado en zona prime con producto sólido, pero opera como si fuera un negocio de membresías cuando realmente puede ser un negocio de transformación de vida. El cambio no requiere más equipos ni espacio — requiere reestructurar cómo se monetiza al miembro existente y construir un sistema de adquisición predecible.</div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-strip-item"><span class="ssl">Hallazgos críticos</span><span class="ssv red" id="count-red">0</span></div>
+  <div class="stat-strip-item"><span class="ssl">Hallazgos medios</span><span class="ssv amber" id="count-amber">0</span></div>
+  <div class="stat-strip-item"><span class="ssl">Puntos correctos</span><span class="ssv grn" id="count-green">0</span></div>
+  <div class="stat-strip-item"><span class="ssl">Oportunidades</span><span class="ssv">8</span></div>
+</div>
+
+<div class="content">
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterFindings('all',this)">Todos</button>
+  <button class="filter-btn" onclick="filterFindings('critico',this)">● Críticos</button>
+  <button class="filter-btn" onclick="filterFindings('medio',this)">● Medios</button>
+  <button class="filter-btn" onclick="filterFindings('ok',this)">● Correctos</button>
+</div>
+
+<div class="chart-wrap">
+  <div class="chart-title">Puntuación por área (0–100)</div>
+  <canvas id="chartAreas" style="max-height:260px"></canvas>
+</div>
+
+<!-- 01 OPERATIVO -->
+<div class="section" id="operativo">
+  <div class="sec-header">
+    <span class="sec-num">01</span>
+    <span class="sec-title">Auditoría Operativa</span>
+    <span class="crit-badge cb-media">Criticidad Media</span>
+  </div>
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">🔄</div>
+      <div>
+        <div class="finding-title">Churn de 12% mensual — el problema silencioso más caro</div>
+        <div class="finding-desc">12 de cada 100 miembros cancelan cada mes. Significa que el gimnasio renueva el 100% de su base cada 8.3 meses. Para mantener crecimiento, necesitas captar más nuevos que cancelados solo para no perder. La causa raíz típicamente no es el precio — es la ausencia de un sistema de retención: sin seguimiento de asistencia, sin contacto con miembros inactivos, sin programa de fidelización.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">📊</div>
+      <div>
+        <div class="finding-title">Cero KPIs operativos en seguimiento</div>
+        <div class="finding-desc">No hay registro de: asistencia diaria, tasa de ocupación por hora, conversión de prueba gratis a miembro, días promedio antes de cancelar, frecuencia de uso por miembro. Sin estos datos, las decisiones se toman por intuición, no por hechos.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">👨‍💼</div>
+      <div>
+        <div class="finding-title">Recepción sin protocolo de venta consultiva</div>
+        <div class="finding-desc">El proceso de inscripción se enfoca en explicar precios, no en entender objetivos del prospecto. Sin venta consultiva, la conversión de visita a inscripción es 35% — el estándar en gimnasios bien operados es 55–70%.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">⏰</div>
+      <div>
+        <div class="finding-title">Tasa de ocupación desigual sin gestión activa</div>
+        <div class="finding-desc">Las horas pico (6–8pm) están al 90% mientras que mañanas y tarde temprana están al 25%. Sin incentivos para horarios de baja demanda, se desperdicia capacidad mientras se rechaza experiencia premium en horario pico.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✅</div>
+      <div>
+        <div class="finding-title">Equipamiento moderno y bien mantenido</div>
+        <div class="finding-desc">La inversión en máquinas y peso libre está al nivel de gimnasios premium. La infraestructura física no es un cuello de botella para el crecimiento.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✅</div>
+      <div>
+        <div class="finding-title">Personal técnico calificado — entrenadores certificados</div>
+        <div class="finding-desc">El equipo de entrenadores cuenta con certificaciones y experiencia. Es un activo subutilizado en el modelo actual de negocio.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+  </div>
+</div>
+
+<!-- 02 FINANCIERO -->
+<div class="section" id="financiero">
+  <div class="sec-header">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Auditoría Financiera</span>
+    <span class="crit-badge cb-alta">Criticidad Alta</span>
+  </div>
+
+  <table class="fin-table">
+    <thead><tr><th>Concepto</th><th>RD$/mes</th><th>% ingresos</th><th>Estándar sector</th></tr></thead>
+    <tbody>
+      <tr><td>Ingresos por membresías</td><td class="amount">650,000</td><td class="amount">100%</td><td>—</td></tr>
+      <tr><td>Nómina (entrenadores + recepción + limpieza)</td><td class="amount neg">−215,000</td><td class="amount neg">33.1%</td><td class="cell-warn">28–32%</td></tr>
+      <tr><td>Renta del local</td><td class="amount neg">−150,000</td><td class="amount neg">23.1%</td><td class="cell-bad">15–18%</td></tr>
+      <tr><td>Servicios (luz, agua, internet)</td><td class="amount neg">−68,000</td><td class="amount neg">10.5%</td><td class="cell-warn">7–9%</td></tr>
+      <tr><td>Mantenimiento de equipos</td><td class="amount neg">−25,000</td><td class="amount neg">3.8%</td><td class="cell-ok">3–5%</td></tr>
+      <tr><td>Marketing y publicidad</td><td class="amount neg">−12,000</td><td class="amount neg">1.8%</td><td class="cell-bad">5–8%</td></tr>
+      <tr><td>Otros gastos administrativos</td><td class="amount neg">−42,000</td><td class="amount neg">6.5%</td><td class="cell-ok">5–8%</td></tr>
+      <tr class="total"><td>Margen neto estimado</td><td class="amount pos">138,000</td><td class="amount pos">21.2%</td><td class="cell-warn">25–32%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Composición de gastos vs. estándar sectorial (% sobre ingresos)</div>
+    <canvas id="chartFin" style="max-height:280px"></canvas>
+  </div>
+
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">🏠</div>
+      <div>
+        <div class="finding-title">Renta al 23% — el gasto fijo más alto del sector</div>
+        <div class="finding-desc">La renta representa 23% de ingresos, cuando el estándar para gimnasios de mid-market es 15–18%. Esto no se arregla mudándose — se arregla aumentando ingresos para que el porcentaje baje. Con 30% más de revenue (alcanzable en 90 días), la renta cae automáticamente al 18%.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">📢</div>
+      <div>
+        <div class="finding-title">Marketing en 1.8% — subinversión crítica</div>
+        <div class="finding-desc">Gastar solo 1.8% en marketing es la razón por la que el crecimiento depende de orgánico. Los gimnasios que crecen 30%+ anual invierten 5–8% en adquisición pagada. Aumentar este presupuesto a RD$40,000/mes es la palanca de crecimiento más subutilizada del negocio.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">💵</div>
+      <div>
+        <div class="finding-title">Ingreso por miembro estancado — sin upsells activos</div>
+        <div class="finding-desc">Con 215 miembros activos a RD$3,000 promedio = RD$645,000. Si el 20% comprara servicios adicionales (PT, nutrición, suplementos) por RD$2,500/mes promedio, generarían RD$107,500/mes adicionales sin ningún costo de adquisición de nuevos clientes.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">🔌</div>
+      <div>
+        <div class="finding-title">Servicios al 10.5% — auditoría energética necesaria</div>
+        <div class="finding-desc">El gasto en electricidad está 2–3 puntos por encima del estándar. Un gimnasio típico tiene ineficiencias en horarios de máquinas en standby, iluminación no zonificada, y AC mal calibrado. Una auditoría energética puede recuperar 15–25% del gasto.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+  </div>
+</div>
+
+<!-- 03 MARKETING -->
+<div class="section" id="marketing">
+  <div class="sec-header">
+    <span class="sec-num">03</span>
+    <span class="sec-title">Auditoría de Marketing Digital</span>
+    <span class="crit-badge cb-alta">Criticidad Alta</span>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Presencia digital — Iron Gym vs. estándar de gimnasios líderes en RD</div>
+    <canvas id="chartMkt" style="max-height:280px"></canvas>
+  </div>
+
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">📱</div>
+      <div>
+        <div class="finding-title">Sin pauta digital activa — crecimiento dependiente del azar</div>
+        <div class="finding-desc">100% de los nuevos miembros vienen de referidos y caminata orgánica. Sin Meta Ads ni Google Ads activos, el negocio no puede predecir cuántos nuevos miembros traerá el próximo mes. La adquisición depende de variables fuera de control. Un presupuesto de RD$30,000–50,000/mes en Meta Ads con creativos correctos genera 25–50 nuevos miembros mensuales de forma predecible.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">📸</div>
+      <div>
+        <div class="finding-title">Contenido sin estrategia de conversión</div>
+        <div class="finding-desc">Las publicaciones muestran instalaciones y entrenadores pero no incluyen testimonios de transformación, casos de antes/después con permiso, ni CTAs claros. El contenido informa pero no vende. Los gimnasios que convierten en redes publican historias de transformación, no fotos de equipos.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">⭐</div>
+      <div>
+        <div class="finding-title">Sin gestión activa de reseñas en Google</div>
+        <div class="finding-desc">Google Maps muestra 18 reseñas con calificación 4.3. Los gimnasios competidores líderes tienen 80+ reseñas con 4.7+. Una campaña sistemática de solicitud de reseñas a miembros activos puede triplicar el número en 90 días — esto impacta directamente el ranking en búsquedas locales.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">🎯</div>
+      <div>
+        <div class="finding-title">Sin programa de referidos formalizado</div>
+        <div class="finding-desc">Los referidos son la fuente principal de crecimiento, pero no hay un sistema que los incentive. Un programa simple (1 mes gratis al miembro que refiere + descuento al referido) puede triplicar la tasa de referidos en 60 días.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✅</div>
+      <div>
+        <div class="finding-title">Presencia activa en Instagram con buena fotografía</div>
+        <div class="finding-desc">El feed muestra trabajo profesional. La estética y calidad visual están en nivel adecuado. El problema no es la calidad del contenido — es la estrategia detrás.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+  </div>
+</div>
+
+<!-- 04 LEGAL -->
+<div class="section" id="legal">
+  <div class="sec-header">
+    <span class="sec-num">04</span>
+    <span class="sec-title">Supervisión Legal</span>
+    <span class="crit-badge cb-media">Revisión completa</span>
+  </div>
+
+  <div class="legal-box">
+    <div class="legal-alert">
+      <div class="legal-alert-title">Contratos de membresía sin cláusula de cancelación detallada</div>
+      <div class="legal-alert-desc">El contrato actual no especifica con claridad el proceso de cancelación, condiciones de reembolso ni penalizaciones. Esto genera disputas con clientes y exposición legal. Una revisión por la firma legal afiliada puede resolverlo en una semana.</div>
+    </div>
+    <div class="legal-alert">
+      <div class="legal-alert-title">Falta deslinde de responsabilidad médica firmado por miembro</div>
+      <div class="legal-alert-desc">Sin un waiver firmado por cada miembro al inscribirse, el gimnasio asume responsabilidad solidaria en caso de lesión durante el entrenamiento. Este es un documento estándar en la industria que protege al negocio y no toma más de 2 minutos en la inscripción.</div>
+    </div>
+    <div class="legal-ok">
+      <div class="legal-ok-title">RNC activo y al día — formalización correcta</div>
+      <div class="legal-ok-desc">El registro mercantil y RNC están vigentes. Cumplimiento DGII observable en orden. Esta base legal sólida es fundamental para escalar el negocio.</div>
+    </div>
+    <div class="legal-ok">
+      <div class="legal-ok-title">Obligaciones laborales (TSS, AFP, ARS) al día</div>
+      <div class="legal-ok-desc">Los empleados están dados de alta correctamente. No hay exposición laboral observable. Este es un fundamento operativo que muchos competidores no cumplen.</div>
+    </div>
+  </div>
+
+  <p style="font-size:13px;color:var(--ink2);line-height:1.6;margin-top:16px"><strong>Referimiento a firma afiliada:</strong> recomendamos revisión y actualización del contrato de membresía y creación del waiver de responsabilidad médica con nuestra firma legal afiliada. Como cliente MCO Auditoría Premium, accedes a descuento exclusivo del 20%.</p>
+</div>
+
+<!-- 05 RIESGOS -->
+<div class="section" id="riesgos">
+  <div class="sec-header">
+    <span class="sec-num">05</span>
+    <span class="sec-title">Análisis de Riesgos</span>
+  </div>
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">R1 · Apertura de competidor directo a 800m</div>
+        <div class="finding-desc"><strong>Probabilidad:</strong> Media-Alta · <strong>Impacto:</strong> Alto<br>El sector fitness en zonas premium está atrayendo nuevos jugadores. Sin diferenciación clara más allá del precio, un competidor con marketing agresivo puede capturar 20–30% de los miembros actuales. <strong>Mitigación:</strong> construir foso competitivo basado en comunidad y servicios premium, no en precio.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">🔴</div>
+      <div>
+        <div class="finding-title">R2 · Subida de renta del local — exposición fija</div>
+        <div class="finding-desc"><strong>Probabilidad:</strong> Alta (próxima renovación) · <strong>Impacto:</strong> Alto<br>Con renta ya al 23%, cualquier aumento del propietario sin compensación de ingresos lleva el negocio a margen negativo. <strong>Mitigación:</strong> negociar renovación a 3 años con incremento controlado, y aumentar ingresos para diluir el impacto del costo fijo.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">R3 · Lesión grave de miembro sin waiver firmado</div>
+        <div class="finding-desc"><strong>Probabilidad:</strong> Baja · <strong>Impacto:</strong> Muy alto<br>Una lesión grave durante un entrenamiento sin waiver firmado puede derivar en demanda civil que comprometa el negocio. <strong>Mitigación:</strong> implementar waiver obligatorio en inscripción esta semana.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">🟡</div>
+      <div>
+        <div class="finding-title">R4 · Pérdida de entrenador clave a competidor</div>
+        <div class="finding-desc"><strong>Probabilidad:</strong> Media · <strong>Impacto:</strong> Medio<br>Los entrenadores con seguidores propios pueden llevarse parte de la cartera al cambiar de gimnasio. <strong>Mitigación:</strong> programa de retención con incentivos atados a permanencia y crecimiento de cartera.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+  </div>
+</div>
+
+<!-- 06 BENCHMARK -->
+<div class="section" id="benchmark">
+  <div class="sec-header">
+    <span class="sec-num">06</span>
+    <span class="sec-title">Benchmarking Sectorial</span>
+  </div>
+  <p style="font-size:13px;color:var(--ink3);margin-bottom:20px;font-family:var(--mono)">Estimaciones para gimnasios mid-market en zonas premium de Santo Domingo.</p>
+  <div style="overflow-x:auto">
+  <table class="bench-table">
+    <thead><tr><th>Métrica</th><th>Iron Gym</th><th>Estándar sector</th><th>Diagnóstico</th></tr></thead>
+    <tbody>
+      <tr><td>Tasa de churn mensual</td><td class="cell-bad">12%</td><td>4–7%</td><td>Crítico</td></tr>
+      <tr><td>Margen neto</td><td class="cell-warn">21.2%</td><td>25–32%</td><td>Por debajo</td></tr>
+      <tr><td>Ingreso por miembro/mes</td><td class="cell-warn">RD$3,000</td><td>RD$4,200–5,500</td><td>Subóptimo</td></tr>
+      <tr><td>% revenue servicios adicionales</td><td class="cell-bad">0%</td><td>25–40%</td><td>Crítico</td></tr>
+      <tr><td>Marketing como % de ventas</td><td class="cell-bad">1.8%</td><td>5–8%</td><td>Crítico</td></tr>
+      <tr><td>Conversión visita → inscripción</td><td class="cell-warn">35%</td><td>55–70%</td><td>Por debajo</td></tr>
+      <tr><td>Reseñas Google Maps</td><td class="cell-warn">18 (4.3★)</td><td>50+ (4.7★)</td><td>Por debajo</td></tr>
+      <tr><td>Programa de referidos</td><td class="cell-bad">No formal</td><td>Sí</td><td>Crítico</td></tr>
+      <tr><td>Sistema de gestión miembros</td><td class="cell-warn">Excel</td><td>Software dedicado</td><td>Por debajo</td></tr>
+      <tr><td>Renta como % de ventas</td><td class="cell-bad">23.1%</td><td>15–18%</td><td>Alto</td></tr>
+      <tr><td>Tasa de ocupación promedio</td><td class="cell-warn">52%</td><td>65–75%</td><td>Subóptimo</td></tr>
+      <tr><td>Capacitación entrenadores</td><td class="cell-ok">Certificados</td><td>Certificados</td><td>Correcto</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="chart-wrap" style="margin-top:24px">
+    <div class="chart-title">Radar: Iron Gym vs. estándar sector (0–100)</div>
+    <canvas id="chartRadar" style="max-height:300px"></canvas>
+  </div>
+</div>
+
+<!-- 07 COMPETIDORES -->
+<div class="section" id="competidores">
+  <div class="sec-header">
+    <span class="sec-num">07</span>
+    <span class="sec-title">Análisis Competitivo</span>
+    <span class="crit-badge cb-baja">Exclusivo Premium</span>
+  </div>
+  <p style="font-size:13px;color:var(--ink3);margin-bottom:20px;font-family:var(--mono)">Comparación con 3 competidores directos en un radio de 2km. Datos observados públicamente.</p>
+
+  <table class="bench-table">
+    <thead><tr><th>Dimensión</th><th>Iron Gym</th><th>Body Tech</th><th>Forma+</th><th>Athletic Club</th></tr></thead>
+    <tbody>
+      <tr><td>Precio mensual base</td><td class="cell-ok">RD$3,000</td><td>RD$3,500</td><td>RD$2,800</td><td>RD$4,500</td></tr>
+      <tr><td>Seguidores Instagram</td><td class="cell-warn">2,400</td><td class="cell-ok">8,900</td><td>3,200</td><td class="cell-ok">12,400</td></tr>
+      <tr><td>Reseñas Google</td><td class="cell-bad">18</td><td class="cell-ok">87</td><td>34</td><td class="cell-ok">156</td></tr>
+      <tr><td>Calificación promedio</td><td>4.3★</td><td class="cell-ok">4.6★</td><td>4.4★</td><td class="cell-ok">4.8★</td></tr>
+      <tr><td>Servicios adicionales (PT, nutrición)</td><td class="cell-bad">No</td><td class="cell-ok">Sí</td><td class="cell-ok">Sí</td><td class="cell-ok">Sí</td></tr>
+      <tr><td>Clases grupales</td><td class="cell-warn">Limitadas</td><td class="cell-ok">Amplias</td><td class="cell-ok">Amplias</td><td class="cell-ok">Premium</td></tr>
+      <tr><td>App móvil propia</td><td class="cell-bad">No</td><td class="cell-ok">Sí</td><td>No</td><td class="cell-ok">Sí</td></tr>
+      <tr><td>Programa de referidos</td><td class="cell-bad">No</td><td class="cell-ok">Sí</td><td class="cell-ok">Sí</td><td class="cell-ok">Sí</td></tr>
+      <tr><td>Pauta digital activa</td><td class="cell-bad">No</td><td class="cell-ok">Sí (alto)</td><td class="cell-warn">Sí (bajo)</td><td class="cell-ok">Sí (alto)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="chart-wrap" style="margin-top:24px">
+    <div class="chart-title">Posicionamiento competitivo — Iron Gym vs. los 3 principales</div>
+    <canvas id="chartComp" style="max-height:280px"></canvas>
+  </div>
+</div>
+
+<!-- 08 OPORTUNIDADES -->
+<div class="section" id="oportunidades">
+  <div class="sec-header">
+    <span class="sec-num">08</span>
+    <span class="sec-title">Oportunidades de Crecimiento</span>
+  </div>
+  <div class="opp-grid">
+    <div class="opp-card"><span class="opp-num">01</span><div class="opp-area">Revenue</div><div class="opp-title">Lanzar Personal Training como producto</div><div class="opp-desc">8 sesiones/mes a RD$3,500 = RD$28,000 por miembro PT. Si 15 miembros toman PT, son RD$420,000/mes adicionales. Inversión: cero — usa entrenadores actuales.</div><div class="opp-tags"><span class="kc-tag tag-bajo">Esfuerzo bajo</span><span class="kc-tag tag-alto">Impacto alto</span></div></div>
+    <div class="opp-card"><span class="opp-num">02</span><div class="opp-area">Retención</div><div class="opp-title">Sistema de seguimiento de inactividad</div><div class="opp-desc">Detectar miembros con 0 visitas en 14 días y activar contacto telefónico personalizado. Reduce churn de 12% a 7% en 90 días. Impacto: +RD$45,000/mes.</div><div class="opp-tags"><span class="kc-tag tag-bajo">Esfuerzo bajo</span><span class="kc-tag tag-alto">Impacto alto</span></div></div>
+    <div class="opp-card"><span class="opp-num">03</span><div class="opp-area">Adquisición</div><div class="opp-title">Meta Ads — campaña de adquisición continua</div><div class="opp-desc">Presupuesto inicial RD$30,000/mes con creativos de transformación. Meta: 25–35 nuevos miembros/mes. CAC objetivo: RD$1,000 por inscripción.</div><div class="opp-tags"><span class="kc-tag tag-medio">Esfuerzo medio</span><span class="kc-tag tag-alto">Impacto alto</span></div></div>
+    <div class="opp-card"><span class="opp-num">04</span><div class="opp-area">Revenue</div><div class="opp-title">Plan nutricional con nutricionista referido</div><div class="opp-desc">Acuerdo con nutricionista certificado, comisión 30% por consulta. Servicio que complementa el gimnasio y aumenta ticket promedio sin contratar personal nuevo.</div><div class="opp-tags"><span class="kc-tag tag-medio">Esfuerzo medio</span><span class="kc-tag tag-medio">Impacto medio</span></div></div>
+    <div class="opp-card"><span class="opp-num">05</span><div class="opp-area">Marketing</div><div class="opp-title">Programa de referidos formalizado</div><div class="opp-desc">Miembro que refiere recibe 1 mes gratis. Referido recibe 50% descuento primer mes. Convierte a la base actual en fuerza de ventas.</div><div class="opp-tags"><span class="kc-tag tag-bajo">Esfuerzo bajo</span><span class="kc-tag tag-medio">Impacto medio</span></div></div>
+    <div class="opp-card"><span class="opp-num">06</span><div class="opp-area">Operativo</div><div class="opp-title">Software de gestión de membresías</div><div class="opp-desc">Migrar de Excel a sistema dedicado (Glofox, Mindbody básico). Habilita seguimiento de KPIs, automatiza cobranza y libera 8h/semana de trabajo administrativo.</div><div class="opp-tags"><span class="kc-tag tag-medio">Esfuerzo medio</span><span class="kc-tag tag-alto">Impacto alto</span></div></div>
+    <div class="opp-card"><span class="opp-num">07</span><div class="opp-area">Revenue</div><div class="opp-title">Venta de suplementos en mostrador</div><div class="opp-desc">Acuerdo de consignación con distribuidor de suplementos. Margen 25–35% sin inversión inicial. Genera ingreso adicional aprovechando tráfico existente.</div><div class="opp-tags"><span class="kc-tag tag-medio">Esfuerzo medio</span><span class="kc-tag tag-medio">Impacto medio</span></div></div>
+    <div class="opp-card"><span class="opp-num">08</span><div class="opp-area">Adquisición</div><div class="opp-title">Programa corporativo con empresas cercanas</div><div class="opp-desc">5 empresas medianas en Bella Vista con 50+ empleados. Convenio de membresía corporativa con descuento. Un solo contrato puede traer 20+ miembros.</div><div class="opp-tags"><span class="kc-tag tag-alto">Esfuerzo alto</span><span class="kc-tag tag-alto">Impacto alto</span></div></div>
+  </div>
+</div>
+
+<!-- 09 PLAN -->
+<div class="section" id="plan">
+  <div class="sec-header">
+    <span class="sec-num">09</span>
+    <span class="sec-title">Plan de Acción · 6 meses</span>
+  </div>
+  <div class="kanban">
+    <div class="kanban-col">
+      <div class="kanban-col-header">⚡ Mes 1 · Fundamentos</div>
+      <div class="kanban-card"><div class="kc-title">Implementar waiver de responsabilidad</div><div class="kc-desc">Documento obligatorio en inscripción. Protege legalmente al negocio desde el día 1.</div><div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Sistema de tracking de asistencia</div><div class="kc-desc">Hoja de Sheets con check-in diario. Base para detectar inactividad y medir engagement.</div><div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Lanzar programa de referidos</div><div class="kc-desc">1 mes gratis al miembro que refiere + 50% descuento al referido. Comunicar por todos los canales.</div><div class="kc-tags"><span class="kc-tag tag-medio">Impacto medio</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Auditoría energética del local</div><div class="kc-desc">Análisis de consumo eléctrico — identificar fugas. Meta: reducir factura 15–25%.</div><div class="kc-tags"><span class="kc-tag tag-medio">Impacto medio</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header">📈 Mes 2–3 · Crecimiento</div>
+      <div class="kanban-card"><div class="kc-title">Activar Meta Ads con RD$30,000/mes</div><div class="kc-desc">Creativos de transformación, oferta de prueba gratuita 3 días. Meta: 25 nuevos miembros/mes.</div><div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-medio">Esfuerzo medio</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Lanzar Personal Training como producto</div><div class="kc-desc">Paquetes de 4 y 8 sesiones. Capacitar entrenadores en venta consultiva. Meta: 15 miembros PT en 60 días.</div><div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-medio">Esfuerzo medio</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Campaña de reseñas Google</div><div class="kc-desc">Solicitud sistemática a miembros activos. Meta: 50+ reseñas con 4.7★+ en 90 días.</div><div class="kc-tags"><span class="kc-tag tag-medio">Impacto medio</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Convenio con nutricionista certificado</div><div class="kc-desc">Acuerdo de comisión 30%. Servicio complementario sin contratar personal nuevo.</div><div class="kc-tags"><span class="kc-tag tag-medio">Impacto medio</span><span class="kc-tag tag-medio">Esfuerzo medio</span></div></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header">🚀 Mes 4–6 · Escala</div>
+      <div class="kanban-card"><div class="kc-title">Migración a software de gestión</div><div class="kc-desc">Implementar Glofox o Mindbody básico. Automatiza cobranza, retención y reporting.</div><div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-alto">Esfuerzo alto</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Programa corporativo</div><div class="kc-desc">Prospección a 5 empresas medianas en zona Bella Vista. Convenio de membresía con descuento por volumen.</div><div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-alto">Esfuerzo alto</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Venta de suplementos en consignación</div><div class="kc-desc">Acuerdo con distribuidor, exhibición en recepción. Ingreso adicional con tráfico existente.</div><div class="kc-tags"><span class="kc-tag tag-medio">Impacto medio</span><span class="kc-tag tag-medio">Esfuerzo medio</span></div></div>
+      <div class="kanban-card"><div class="kc-title">Auditoría de seguimiento</div><div class="kc-desc">Revisar KPIs: churn, ingreso por miembro, margen, NPS. Ajustar estrategia con datos reales.</div><div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 10 TRANSFORMACIÓN -->
+<div class="section" id="transformacion">
+  <div class="sec-header">
+    <span class="sec-num">10</span>
+    <span class="sec-title">Plan Estratégico de Transformación</span>
+    <span class="crit-badge cb-baja">Exclusivo Premium</span>
+  </div>
+
+  <p style="font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:20px">Iron Gym Premium tiene la oportunidad de transformarse de "gimnasio con membresías" a "hub de transformación física y nutricional" en los próximos 6 meses. Este cambio de posicionamiento — más que cualquier ajuste operativo — es lo que determina el techo de ingresos del negocio.</p>
+
+  <div class="strategic-plan">
+    <h3>De gimnasio a transformación — el camino</h3>
+    <div class="strategic-plan-grid">
+      <div class="phase">
+        <div class="phase-name">Mes 1–2 · Estabilizar</div>
+        <div class="phase-title">Fundamentos</div>
+        <div class="phase-desc">Implementar sistemas básicos de tracking, retención, marketing pagado y servicios adicionales. Meta: reducir churn al 8%, aumentar ingreso por miembro 15%.</div>
+      </div>
+      <div class="phase">
+        <div class="phase-name">Mes 3–4 · Acelerar</div>
+        <div class="phase-title">Producto ampliado</div>
+        <div class="phase-desc">Personal training como producto principal, nutrición como servicio complementario, programa corporativo activo. Meta: revenue total +35% vs. mes 1.</div>
+      </div>
+      <div class="phase">
+        <div class="phase-name">Mes 5–6 · Escalar</div>
+        <div class="phase-title">Sistema completo</div>
+        <div class="phase-desc">Software de gestión, equipo de adquisición sistematizado, ventas adicionales en mostrador. Meta: margen neto al 28%+, base de 350 miembros activos.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  <div>
+    <div class="footer-brand">MCO Auditoría<span>Auditoría Premium · Junio 2026</span></div>
+  </div>
+  <button class="footer-upsell" onclick="window.print()">↓ Descargar PDF</button>
+</div>
+
+</main>
+
+<script>
+function toggleTheme(){
+  const t=document.body.dataset.theme==='dark'?'light':'dark';
+  document.body.dataset.theme=t;
+  try{localStorage.setItem('mco-theme',t)}catch(e){}
+  updateColors();
+}
+try{const s=localStorage.getItem('mco-theme');if(s)document.body.dataset.theme=s;}catch(e){}
+
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  const p=(s.scrollTop||document.body.scrollTop)/(s.scrollHeight-s.clientHeight)*100;
+  document.getElementById('progress-bar').style.width=p+'%';
+});
+
+const secs=['hero','veredicto','operativo','financiero','marketing','legal','riesgos','benchmark','competidores','oportunidades','plan','transformacion'];
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      const a=document.querySelector('.nav-item[data-sec="'+e.target.id+'"]');
+      if(a)a.classList.add('active');
+    }
+  });
+},{threshold:0.25});
+secs.forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+
+function filterFindings(sev,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.finding').forEach(f=>{
+    f.style.display=(sev==='all'||f.dataset.sev===sev)?'grid':'none';
+  });
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const all=document.querySelectorAll('.finding');
+  document.getElementById('count-red').textContent=[...all].filter(f=>f.dataset.sev==='critico').length;
+  document.getElementById('count-amber').textContent=[...all].filter(f=>f.dataset.sev==='medio').length;
+  document.getElementById('count-green').textContent=[...all].filter(f=>f.dataset.sev==='ok').length;
+});
+
+const TARGET=54;
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    const needle=document.getElementById('gauge-needle');
+    const fill=document.getElementById('gauge-fill');
+    const num=document.getElementById('gauge-num');
+    needle.style.transform='rotate('+(-90+(TARGET/100)*180)+'deg)';
+    fill.style.strokeDashoffset=283*(1-TARGET/100);
+    let cur=0;const iv=setInterval(()=>{num.textContent=++cur;if(cur>=TARGET)clearInterval(iv);},18);
+  },400);
+});
+
+function textColor(){return document.body.dataset.theme==='dark'?'#C8C4BC':'#3D3C38';}
+function gridColor(){return document.body.dataset.theme==='dark'?'#2A2925':'#E4E2DB';}
+
+let c1,c2,c3,c4,c5;
+window.addEventListener('DOMContentLoaded',()=>{
+  const ember='#C8421A',gold='#B07D2A',green='#2A6B3C';
+
+  c1=new Chart(document.getElementById('chartAreas').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Operativo','Financiero','Marketing','Legal','Riesgos','Potencial'],
+      datasets:[{data:[58,52,38,68,55,82],backgroundColor:[gold,gold,ember,green,gold,green],borderRadius:2,borderSkipped:false}]},
+    options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{max:100,grid:{color:gridColor()},ticks:{color:textColor()}},y:{grid:{display:false},ticks:{color:textColor()}}}}
+  });
+
+  c2=new Chart(document.getElementById('chartFin').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Nómina','Renta','Servicios','Mantenimiento','Marketing','Otros'],
+      datasets:[
+        {label:'Iron Gym',data:[33.1,23.1,10.5,3.8,1.8,6.5],backgroundColor:ember,borderRadius:2,borderSkipped:false},
+        {label:'Estándar',data:[30,16.5,8,4,6.5,6.5],backgroundColor:'#E4E2DB',borderRadius:2,borderSkipped:false}
+      ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:textColor()}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+'%'}}},
+      scales:{x:{grid:{color:gridColor()},ticks:{color:textColor()}},y:{grid:{color:gridColor()},ticks:{color:textColor(),callback:v=>v+'%'}}}}
+  });
+
+  c3=new Chart(document.getElementById('chartMkt').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Pauta activa','Programa referidos','Reseñas Google','App móvil','Contenido conversión','Comunidad activa'],
+      datasets:[
+        {label:'Iron Gym',data:[10,15,25,0,30,55],backgroundColor:ember,borderRadius:2,borderSkipped:false},
+        {label:'Estándar líderes',data:[85,80,80,70,75,80],backgroundColor:'#E4E2DB',borderRadius:2,borderSkipped:false}
+      ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:textColor()}}},
+      scales:{x:{grid:{color:gridColor()},ticks:{color:textColor()}},y:{max:100,grid:{color:gridColor()},ticks:{color:textColor(),callback:v=>v+'%'}}}}
+  });
+
+  c4=new Chart(document.getElementById('chartRadar').getContext('2d'),{
+    type:'radar',
+    data:{labels:['Operativo','Financiero','Marketing','Legal','Producto','Crecimiento'],
+      datasets:[
+        {label:'Iron Gym',data:[58,52,38,68,70,40],borderColor:ember,backgroundColor:ember+'33',pointBackgroundColor:ember,borderWidth:2},
+        {label:'Estándar sector',data:[70,72,75,70,75,75],borderColor:'#C8C4BC',backgroundColor:'#C8C4BC22',pointBackgroundColor:'#C8C4BC',borderWidth:2,borderDash:[4,4]}
+      ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:textColor()}}},
+      scales:{r:{min:0,max:100,grid:{color:gridColor()},angleLines:{color:gridColor()},pointLabels:{color:textColor()},ticks:{backdropColor:'transparent',color:textColor()}}}}
+  });
+
+  c5=new Chart(document.getElementById('chartComp').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Presencia digital','Variedad servicios','Engagement','Crecimiento','Posicionamiento'],
+      datasets:[
+        {label:'Iron Gym',data:[35,30,40,25,45],backgroundColor:ember,borderRadius:2,borderSkipped:false},
+        {label:'Body Tech',data:[80,75,70,75,72],backgroundColor:'#9A9A9A',borderRadius:2,borderSkipped:false},
+        {label:'Forma+',data:[55,70,55,50,58],backgroundColor:'#C8C4BC',borderRadius:2,borderSkipped:false},
+        {label:'Athletic Club',data:[88,85,82,80,90],backgroundColor:'#6B6B6B',borderRadius:2,borderSkipped:false}
+      ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:textColor()}}},
+      scales:{x:{grid:{color:gridColor()},ticks:{color:textColor()}},y:{max:100,grid:{color:gridColor()},ticks:{color:textColor(),callback:v=>v+'%'}}}}
+  });
+});
+
+function updateColors(){
+  [c1,c2,c3,c4,c5].forEach(ch=>{
+    if(!ch)return;
+    if(ch.config.type==='radar'){
+      ch.options.scales.r.grid.color=gridColor();
+      ch.options.scales.r.angleLines.color=gridColor();
+      ch.options.scales.r.pointLabels.color=textColor();
+      ch.options.scales.r.ticks.color=textColor();
+    }else{
+      if(ch.options.scales.x){ch.options.scales.x.grid.color=gridColor();ch.options.scales.x.ticks.color=textColor();}
+      if(ch.options.scales.y){ch.options.scales.y.grid.color=gridColor();ch.options.scales.y.ticks.color=textColor();}
+    }
+    if(ch.options.plugins&&ch.options.plugins.legend)ch.options.plugins.legend.labels.color=textColor();
+    ch.update();
+  });
+}
+
+window.addEventListener('beforeprint',()=>{document.querySelectorAll('.finding').forEach(f=>f.style.display='grid');});
+</script>
+</body>
+</html>
