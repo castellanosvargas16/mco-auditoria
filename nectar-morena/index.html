@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCO Auditoría — Néctar Morena</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --olive:#2C3A1E;
+  --olive-mid:#3D5227;
+  --olive-light:#5A7A3A;
+  --cream:#F5F0E8;
+  --cream-dark:#EDE5D4;
+  --cream-mid:#D9CDB8;
+  --ink:#1A1A14;
+  --ink2:#3A3A2E;
+  --ink3:#6B6B55;
+  --white:#FDFCF8;
+  --line:#DDD6C4;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --sidebar:240px;
+}
+[data-theme="dark"]{
+  --cream:#1E1E16;--cream-dark:#252518;--cream-mid:#2E2E20;
+  --white:#141410;--line:#2A2A1E;--ink:#E8E4D8;--ink2:#C4BFA8;--ink3:#8A8570;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--olive-light);width:0%;z-index:1000;transition:width .1s}
+.tools{position:fixed;top:18px;right:20px;z-index:999;display:flex;gap:8px}
+.tool-btn{background:var(--cream-dark);border:1px solid var(--line);color:var(--ink2);padding:7px 14px;font-size:12px;font-family:var(--mono);cursor:pointer;border-radius:2px;transition:all .2s}
+.tool-btn:hover{background:var(--olive);color:var(--cream);border-color:var(--olive)}
+.sidebar{position:fixed;left:0;top:0;width:var(--sidebar);height:100vh;background:var(--olive);border-right:1px solid var(--olive-mid);padding:28px 0;overflow-y:auto;z-index:100}
+.sidebar-logo{padding:0 20px 20px;border-bottom:1px solid var(--olive-mid);margin-bottom:16px}
+.sidebar-logo-mark{font-family:var(--serif);font-size:16px;color:var(--cream);font-style:italic}
+.sidebar-logo-sub{font-size:9px;color:var(--cream-mid);font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;margin-top:3px}
+.nav-item{display:block;padding:8px 20px;font-size:12px;color:var(--cream-mid);text-decoration:none;border-left:2px solid transparent;transition:all .15s;font-family:var(--mono)}
+.nav-item:hover,.nav-item.active{color:var(--cream);border-left-color:var(--cream-mid);background:var(--olive-mid)}
+.nav-section{padding:12px 20px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--olive-light);font-family:var(--mono)}
+.main{margin-left:var(--sidebar);min-height:100vh}
+
+/* COVER */
+.cover{background:var(--olive);color:var(--cream);padding:72px 56px 64px;position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;top:-80px;right:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(90,122,58,.2) 0%,transparent 70%);pointer-events:none}
+.cover::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--cream-mid),transparent)}
+.cover-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-mid);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.cover-eyebrow::before{content:'';width:32px;height:1px;background:var(--cream-mid)}
+.cover h1{font-family:var(--serif);font-size:clamp(42px,5vw,64px);line-height:1.05;color:var(--cream);margin-bottom:6px}
+.cover h1 em{font-style:italic;color:var(--cream-mid)}
+.cover-sub{font-size:14px;color:rgba(245,240,232,.65);margin-bottom:52px;max-width:500px;line-height:1.65}
+.cover-meta{display:flex;gap:40px;flex-wrap:wrap;border-top:1px solid var(--olive-mid);padding-top:24px}
+.cmi{display:flex;flex-direction:column;gap:3px}
+.cml{font-size:10px;color:var(--olive-light);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.cmv{font-size:14px;color:var(--cream);font-weight:400}
+
+/* HERO */
+.hero-dash{background:var(--cream-dark);border-bottom:1px solid var(--line);padding:44px 56px}
+.hero-grid{display:grid;grid-template-columns:240px 1fr;gap:44px;align-items:center}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.gauge-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink3)}
+.critical-cards{display:flex;flex-direction:column;gap:10px}
+.crit-card{background:var(--white);border:1px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start}
+.crit-dot{width:10px;height:10px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.dot-red{background:#A84C2A}.dot-amber{background:#8A7020}.dot-green{background:var(--olive-light)}
+.crit-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.crit-desc{font-size:12px;color:var(--ink2);line-height:1.55}
+
+/* VERDICT */
+.verdict{background:var(--olive);color:var(--cream);padding:24px 56px;border-bottom:3px solid var(--olive-light)}
+.verdict-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--cream-mid);margin-bottom:8px}
+.verdict-text{font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--cream);max-width:760px}
+
+/* STAT STRIP */
+.stat-strip{display:flex;background:var(--white);border-bottom:1px solid var(--line)}
+.stat-strip-item{flex:1;padding:18px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.stat-strip-item:last-child{border-right:none}
+.ssl{font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.ssv{font-family:var(--serif);font-size:26px;color:var(--ink)}
+.ssv.red{color:#A84C2A}.ssv.amber{color:#8A7020}.ssv.grn{color:var(--olive-light)}
+
+/* CONTENT */
+.content{padding:56px}
+.filter-bar{display:flex;gap:8px;margin-bottom:32px;flex-wrap:wrap}
+.filter-btn{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border:1px solid var(--line);background:var(--cream-dark);color:var(--ink3);cursor:pointer;border-radius:2px;transition:all .15s}
+.filter-btn.active,.filter-btn:hover{background:var(--olive);color:var(--cream);border-color:var(--olive)}
+
+/* SECTION */
+.section{margin-bottom:60px}
+.sec-header{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-num{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.sec-title{font-family:var(--serif);font-size:28px;color:var(--ink);flex:1}
+.crit-badge{font-family:var(--mono);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;padding:4px 10px;border-radius:2px}
+.cb-alta{background:#F5E8E3;color:#7A2A14}
+.cb-media{background:#F5F0DC;color:#5A4A10}
+.cb-baja{background:#E8F0DC;color:#2A4A14}
+
+/* FINDINGS */
+.findings{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.finding{background:var(--white);border:1px solid var(--line);padding:16px 18px;display:grid;grid-template-columns:36px 1fr auto;gap:12px 14px;align-items:start;transition:border-color .15s}
+.finding:hover{border-color:var(--olive-light)}
+.finding-icon{width:36px;height:36px;background:var(--cream-dark);display:flex;align-items:center;justify-content:center;font-size:15px}
+.finding-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.finding-desc{font-size:13px;color:var(--ink2);line-height:1.6}
+.finding-sev{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:2px;white-space:nowrap}
+.sev-critico{background:#F5E8E3;color:#7A2A14}
+.sev-medio{background:#F5F0DC;color:#5A4A10}
+.sev-ok{background:#E8F0DC;color:#2A4A14}
+.finding[data-sev="critico"]{border-left:3px solid #A84C2A}
+.finding[data-sev="medio"]{border-left:3px solid #8A7020}
+.finding[data-sev="ok"]{border-left:3px solid var(--olive-light)}
+
+/* ACTIONS */
+.actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.ag-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ag-label::after{content:'';flex:1;height:1px;background:var(--line)}
+.ag-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.ag-list li{font-size:13px;color:var(--ink2);padding-left:16px;position:relative;line-height:1.55}
+.ag-list li::before{content:'→';position:absolute;left:0;color:var(--olive-light);font-size:12px}
+
+/* CHART */
+.chart-wrap{background:var(--white);border:1px solid var(--line);padding:24px;margin-bottom:24px}
+.chart-title{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:16px}
+
+/* LEGAL */
+.legal-alert{background:#F5E8E3;border-left:3px solid #A84C2A;padding:14px 18px;margin-bottom:10px}
+.legal-alert-title{font-size:13px;font-weight:600;color:#7A2A14;margin-bottom:4px}
+.legal-alert-desc{font-size:12px;color:#7A2A14;line-height:1.55}
+.legal-ok{background:#E8F0DC;border-left:3px solid var(--olive-light);padding:14px 18px;margin-bottom:10px}
+.legal-ok-title{font-size:13px;font-weight:600;color:#2A4A14;margin-bottom:4px}
+.legal-ok-desc{font-size:12px;color:#2A4A14;line-height:1.55}
+
+/* FINANCE TABLE */
+.fin-table{width:100%;border-collapse:collapse;margin-bottom:20px}
+.fin-table th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.fin-table td{font-size:13px;color:var(--ink2);padding:11px 12px;border-bottom:1px solid var(--line)}
+.fin-table tr.total td{font-weight:700;color:var(--ink);border-top:2px solid var(--olive);border-bottom:none}
+.fin-table .amount{font-family:var(--mono);font-size:12px;text-align:right}
+.fin-table .pos{color:var(--olive-light);font-weight:600}
+.fin-table .neg{color:#A84C2A}
+.fin-table .warn{color:#8A7020}
+
+/* OPP */
+.opp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.opp-card{background:var(--white);border:1px solid var(--line);padding:18px;position:relative;overflow:hidden}
+.opp-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--olive-light)}
+.opp-num{font-family:var(--mono);font-size:30px;color:var(--line);position:absolute;right:14px;top:10px;line-height:1}
+.opp-area{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:6px}
+.opp-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.opp-desc{font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:10px}
+.opp-tags{display:flex;gap:6px;flex-wrap:wrap}
+.kc-tag{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:2px}
+.tag-alto{background:#F5E8E3;color:#7A2A14}
+.tag-medio{background:#F5F0DC;color:#5A4A10}
+.tag-bajo{background:#E8F0DC;color:#2A4A14}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kanban-col-header{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:10px 14px;margin-bottom:12px;border-bottom:2px solid}
+.kanban-col:nth-child(1) .kanban-col-header{color:#A84C2A;border-color:#A84C2A}
+.kanban-col:nth-child(2) .kanban-col-header{color:#8A7020;border-color:#8A7020}
+.kanban-col:nth-child(3) .kanban-col-header{color:var(--olive-light);border-color:var(--olive-light)}
+.kanban-card{background:var(--white);border:1px solid var(--line);padding:14px 16px;margin-bottom:10px}
+.kc-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px}
+.kc-desc{font-size:12px;color:var(--ink2);line-height:1.55;margin-bottom:10px}
+.kc-tags{display:flex;gap:6px;flex-wrap:wrap}
+
+/* BENCH TABLE */
+.bench-table{width:100%;border-collapse:collapse;font-size:12px}
+.bench-table th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);padding:9px 12px;border-bottom:2px solid var(--olive);background:var(--cream-dark);text-align:left}
+.bench-table td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.bench-table tr:hover td{background:var(--cream-dark)}
+.cell-bad{background:#F5E8E333;color:#7A2A14;font-weight:600}
+.cell-ok{background:#E8F0DC33;color:#2A4A14;font-weight:600}
+.cell-warn{background:#F5F0DC33;color:#5A4A10;font-weight:600}
+
+/* FOOTER */
+.footer{background:var(--olive);border-top:1px solid var(--olive-mid);padding:32px 56px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.footer-brand{font-family:var(--serif);font-size:20px;color:var(--cream);font-style:italic}
+.footer-brand span{font-family:var(--mono);font-size:10px;color:var(--cream-mid);display:block;margin-top:3px;font-style:normal}
+.footer-btn{background:var(--cream);color:var(--olive);padding:12px 22px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--sans)}
+
+@media(max-width:1100px){.sidebar{display:none}.main{margin-left:0}.hero-grid{grid-template-columns:1fr}.kanban{grid-template-columns:1fr}.actions-grid{grid-template-columns:1fr}.cover,.hero-dash,.verdict,.content,.footer{padding-left:24px;padding-right:24px}}
+@media print{.sidebar,.tools,#progress-bar,.filter-bar{display:none!important}.main{margin-left:0}.finding{display:grid!important}@page{size:A4;margin:13mm}}
+</style>
+</head>
+<body data-theme="light">
+<div id="progress-bar"></div>
+<div class="tools">
+  <button class="tool-btn" onclick="toggleTheme()">◐ Modo</button>
+  <button class="tool-btn" onclick="window.print()">↓ PDF</button>
+</div>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">MCO Auditoría</div>
+    <div class="sidebar-logo-sub">Reporte Confidencial</div>
+  </div>
+  <span class="nav-section">Resumen</span>
+  <a href="#hero" class="nav-item" data-sec="hero">Dashboard</a>
+  <a href="#veredicto" class="nav-item" data-sec="veredicto">Veredicto</a>
+  <span class="nav-section">Análisis</span>
+  <a href="#operativo" class="nav-item" data-sec="operativo">01 · Operativo</a>
+  <a href="#financiero" class="nav-item" data-sec="financiero">02 · Financiero</a>
+  <a href="#marketing" class="nav-item" data-sec="marketing">03 · Marketing</a>
+  <a href="#legal" class="nav-item" data-sec="legal">04 · Legal</a>
+  <a href="#riesgos" class="nav-item" data-sec="riesgos">05 · Riesgos</a>
+  <span class="nav-section">Estrategia</span>
+  <a href="#benchmark" class="nav-item" data-sec="benchmark">06 · Benchmark</a>
+  <a href="#oportunidades" class="nav-item" data-sec="oportunidades">07 · Oportunidades</a>
+  <a href="#plan" class="nav-item" data-sec="plan">08 · Plan de Acción</a>
+</nav>
+
+<main class="main">
+
+<div class="cover" id="hero">
+  <div class="cover-eyebrow">Reporte de Auditoría Empresarial</div>
+  <h1>Néctar<br><em>Morena</em></h1>
+  <p class="cover-sub">Auditoría operativa, financiera, de marketing y legal para empresa de cosméticos capilares en etapa de crecimiento.</p>
+  <div class="cover-meta">
+    <div class="cmi"><span class="cml">Empresa</span><span class="cmv">Néctar Morena</span></div>
+    <div class="cmi"><span class="cml">Sector</span><span class="cmv">Cosméticos capilares</span></div>
+    <div class="cmi"><span class="cml">Ubicación</span><span class="cmv">Santiago de los Caballeros, RD</span></div>
+    <div class="cmi"><span class="cml">Socias</span><span class="cmv">Maffiel y Franyelin</span></div>
+    <div class="cmi"><span class="cml">Fecha</span><span class="cmv">Junio 2026</span></div>
+    <div class="cmi"><span class="cml">Preparado por</span><span class="cmv">MCO Auditoría</span></div>
+  </div>
+</div>
+
+<div class="hero-dash">
+  <div class="hero-grid">
+    <div class="gauge-wrap">
+      <svg width="220" height="140" viewBox="0 0 220 140">
+        <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#A84C2A"/>
+          <stop offset="50%" style="stop-color:#8A7020"/>
+          <stop offset="100%" style="stop-color:#5A7A3A"/>
+        </linearGradient></defs>
+        <path d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="#DDD6C4" stroke-width="14" stroke-linecap="round"/>
+        <path id="gauge-fill" d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+        <line id="gauge-needle" x1="110" y1="120" x2="110" y2="38" stroke="#2C3A1E" stroke-width="2.5" stroke-linecap="round" style="transform-origin:110px 120px;transform:rotate(-90deg);transition:transform 1.5s cubic-bezier(.34,1.56,.64,1)"/>
+        <circle cx="110" cy="120" r="6" fill="#2C3A1E"/>
+        <text x="110" y="108" text-anchor="middle" font-family="DM Serif Display,serif" font-size="32" fill="currentColor" id="gauge-num">0</text>
+        <text x="110" y="122" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#6B6B55">SCORE EMPRESARIAL</text>
+        <text x="24" y="135" font-family="JetBrains Mono,monospace" font-size="8" fill="#A84C2A">CRITICO</text>
+        <text x="160" y="135" font-family="JetBrains Mono,monospace" font-size="8" fill="#5A7A3A">SOLIDO</text>
+      </svg>
+      <div class="gauge-label">Salud empresarial global</div>
+    </div>
+    <div class="critical-cards">
+      <div class="crit-card">
+        <div class="crit-dot dot-red"></div>
+        <div><div class="crit-title">Sin registro sanitario — riesgo legal inmediato</div><div class="crit-desc">Vender cosméticos sin registro del Ministerio de Salud en RD es una infracción que puede derivar en cierre del negocio, decomiso de productos y sanciones. Este es el riesgo más urgente de resolver.</div></div>
+      </div>
+      <div class="crit-card">
+        <div class="crit-dot dot-red"></div>
+        <div><div class="crit-title">Finanzas personales y empresariales mezcladas</div><div class="crit-desc">Los pagos ingresan a cuentas personales de las socias. Sin separación financiera, no existe visibilidad real de la rentabilidad del negocio ni protección patrimonial individual.</div></div>
+      </div>
+      <div class="crit-card">
+        <div class="crit-dot dot-amber"></div>
+        <div><div class="crit-title">Periodos sin inventario frenan el crecimiento</div><div class="crit-desc">Semanas sin producto disponible significan ventas perdidas que no se recuperan. Con 50% de conversión de cada producción, el inventario agotado es el cuello de botella más directo a los ingresos.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="verdict" id="veredicto">
+  <div class="verdict-label">Veredicto del consultor</div>
+  <div class="verdict-text">Néctar Morena es una marca con producto genuino, identidad visual de nivel profesional y demanda real demostrada. El negocio funciona y genera márgenes sólidos. Lo que lo frena no es el mercado ni el producto — son los sistemas que no han crecido al mismo ritmo que la marca. La prioridad es clara: formalizar, separar las finanzas y eliminar los periodos sin inventario. Con esos tres ajustes, el techo de ingresos de Néctar Morena es significativamente más alto que el actual.</div>
+</div>
+
+<div class="stat-strip">
+  <div class="stat-strip-item"><span class="ssl">Hallazgos críticos</span><span class="ssv red" id="count-red">0</span></div>
+  <div class="stat-strip-item"><span class="ssl">Hallazgos medios</span><span class="ssv amber" id="count-amber">0</span></div>
+  <div class="stat-strip-item"><span class="ssl">Puntos correctos</span><span class="ssv grn" id="count-green">0</span></div>
+  <div class="stat-strip-item"><span class="ssl">Total hallazgos</span><span class="ssv" id="count-total">0</span></div>
+</div>
+
+<div class="content">
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterFindings('all',this)">Todos</button>
+  <button class="filter-btn" onclick="filterFindings('critico',this)">Criticos</button>
+  <button class="filter-btn" onclick="filterFindings('medio',this)">Medios</button>
+  <button class="filter-btn" onclick="filterFindings('ok',this)">Correctos</button>
+</div>
+
+<div class="chart-wrap">
+  <div class="chart-title">Puntuación por área (0–100)</div>
+  <canvas id="chartAreas" style="max-height:260px"></canvas>
+</div>
+
+<!-- 01 OPERATIVO -->
+<div class="section" id="operativo">
+  <div class="sec-header">
+    <span class="sec-num">01</span>
+    <span class="sec-title">Auditoría Operativa</span>
+    <span class="crit-badge cb-media">Criticidad Media</span>
+  </div>
+
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">📦</div>
+      <div>
+        <div class="finding-title">Periodos de inventario agotado — ventas perdidas no recuperables</div>
+        <div class="finding-desc">La producción se repone después de que el inventario se agota, generando ventanas de una a dos semanas sin producto disponible. Una clienta que busca el producto durante ese periodo no espera — compra a la competencia. Este ciclo reactivo es la limitación de crecimiento más directa del negocio. La solución no requiere más inversión, sino adelantar el punto de reposición al 30% de inventario disponible, antes del agotamiento.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">🔗</div>
+      <div>
+        <div class="finding-title">Dependencia de proveedor único de empaques en Santiago</div>
+        <div class="finding-desc">El proveedor principal ocasionalmente no tiene stock disponible, forzando compras de emergencia en Santo Domingo a costos más elevados. Sin un proveedor secundario calificado y pre-negociado, cada desabasto se convierte en un costo imprevisto y un retraso de producción.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">👤</div>
+      <div>
+        <div class="finding-title">Operación centralizada en dos personas — sin continuidad ante imprevistos</div>
+        <div class="finding-desc">Cada socia controla áreas críticas de forma exclusiva: Maffiel produce los aceites, Franyelin produce los goteros. Una ausencia por enfermedad, viaje o emergencia personal detiene la producción de ese producto sin capacidad de cobertura. La fórmula está documentada, pero la capacidad de ejecución no está distribuida.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✓</div>
+      <div>
+        <div class="finding-title">Fórmulas documentadas y proceso de producción estandarizado</div>
+        <div class="finding-desc">Ambas fórmulas están escritas con cantidades escalables. Existen proveedores definidos, costos de envío por zona establecidos y protocolos de higiene aplicados. Esta base documental es un activo significativo que la mayoría de negocios informales no tiene.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✓</div>
+      <div>
+        <div class="finding-title">Protocolos de higiene aplicados en producción</div>
+        <div class="finding-desc">Uso de guantes, mascarillas, gorros y desinfección de superficies con alcohol. Cumple con las prácticas básicas de manufactura cosmética y reduce el riesgo de contaminación del producto.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+  </div>
+
+  <div class="actions-grid">
+    <div>
+      <div class="ag-label">Esta semana</div>
+      <ul class="ag-list">
+        <li>Establecer punto de reposición al 30% de inventario — iniciar nueva producción antes de agotar existencias</li>
+        <li>Identificar y contactar un proveedor secundario de empaques en Santiago como alternativa pre-calificada</li>
+      </ul>
+    </div>
+    <div>
+      <div class="ag-label">Mes 1–2</div>
+      <ul class="ag-list">
+        <li>Capacitar a cada socia en la producción del producto de la otra — eliminar dependencia unipersonal por producto</li>
+        <li>Establecer stock de seguridad mínimo de empaques equivalente a una producción completa</li>
+        <li>Crear calendario de producción mensual con fechas definidas de inicio y entrega</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 02 FINANCIERO -->
+<div class="section" id="financiero">
+  <div class="sec-header">
+    <span class="sec-num">02</span>
+    <span class="sec-title">Auditoría Financiera</span>
+    <span class="crit-badge cb-alta">Criticidad Alta</span>
+  </div>
+
+  <table class="fin-table">
+    <thead><tr><th>Concepto</th><th>Estimado mensual</th><th>Observación</th></tr></thead>
+    <tbody>
+      <tr><td>Producción promedio</td><td class="amount">100 unidades</td><td>Aceites y goteros combinados</td></tr>
+      <tr><td>Unidades vendidas / mes</td><td class="amount warn">~50 unidades (50%)</td><td>Tasa de conversión baja por periodos sin stock</td></tr>
+      <tr><td>Ingreso estimado (RD$750 prom.)</td><td class="amount pos">RD$37,500</td><td>Precio promedio entre aceite (700) y gotero (800)</td></tr>
+      <tr><td>Margen estimado (duplicar inversión)</td><td class="amount pos">50%+</td><td>Margen sólido confirmado por las socias</td></tr>
+      <tr><td>Potencial con 80% de ocupación</td><td class="amount pos">RD$60,000</td><td>Sin cambiar producción ni precio</td></tr>
+      <tr class="total"><td>Oportunidad mensual no capturada</td><td class="amount warn">RD$22,500</td><td>30 unidades producidas pero no vendidas por falta de stock oportuno</td></tr>
+    </tbody>
+  </table>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Proyección de ingresos según tasa de conversión de inventario</div>
+    <canvas id="chartFin" style="max-height:260px"></canvas>
+  </div>
+
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">🏦</div>
+      <div>
+        <div class="finding-title">Finanzas personales y empresariales sin separación</div>
+        <div class="finding-desc">Los ingresos de ventas ingresan directamente a cuentas personales de las socias. Aunque se llevan registros, la mezcla de flujos hace imposible determinar con precisión la rentabilidad real del negocio, el capital disponible para reinversión y la participación de cada socia en las utilidades. Adicionalmente, en caso de disputa legal o auditoría fiscal futura, esta mezcla puede generar problemas de difícil resolución.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">📊</div>
+      <div>
+        <div class="finding-title">Costos exactos no disponibles — decisiones de precio sin base real</div>
+        <div class="finding-desc">Los costos de producción por unidad están registrados en hojas internas pero no fueron suministrados. Sin un costo unitario preciso y actualizado, es imposible saber si el precio de RD$700 del aceite (que tiene mayor costo de producción) es rentable a escala o si está subsidiando las ventas del gotero. Esta información es crítica antes de cualquier decisión de expansión.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">📉</div>
+      <div>
+        <div class="finding-title">50% de la producción no se vende mensualmente</div>
+        <div class="finding-desc">Con 100 unidades producidas y solo 50 vendidas en promedio, la tasa de conversión es del 50%. Parte de esto se explica por los periodos sin inventario disponible (la clienta quiere comprar pero no hay producto) y otra parte por capacidad de captación limitada. Elevar esta tasa al 75–80% con el mismo volumen de producción incrementaría los ingresos en un 50% sin aumentar costos de manufactura.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✓</div>
+      <div>
+        <div class="finding-title">Márgenes sólidos — modelo financiero viable</div>
+        <div class="finding-desc">La capacidad de duplicar o triplicar la inversión en producción confirma que el modelo es rentable. Este margen es superior al promedio de pequeñas marcas de cosméticos y da espacio para absorber costos de formalización y crecimiento sin sacrificar la sostenibilidad del negocio.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✓</div>
+      <div>
+        <div class="finding-title">Envíos cubiertos por el cliente — costo variable correctamente trasladado</div>
+        <div class="finding-desc">El costo de envío lo paga la clienta, no el negocio. Esto protege el margen y es una práctica correcta para una marca en etapa temprana. A medida que escale, podrá evaluar envío gratuito por compras mayores como estrategia de upsell.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+  </div>
+
+  <div class="actions-grid">
+    <div>
+      <div class="ag-label">Esta semana</div>
+      <ul class="ag-list">
+        <li>Abrir una cuenta bancaria exclusiva para Néctar Morena — todos los ingresos de ventas deben pasar por ella</li>
+        <li>Calcular el costo de producción exacto por unidad de cada producto con los registros actuales</li>
+      </ul>
+    </div>
+    <div>
+      <div class="ag-label">Mes 1–2</div>
+      <ul class="ag-list">
+        <li>Implementar hoja de control mensual: ingresos, costos por lote, ganancia neta por socia</li>
+        <li>Revisar precio del aceite capilar frente a su costo real — validar que el margen justifique el precio actual</li>
+        <li>Establecer política de reinversión vs. distribución de utilidades entre socias</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 03 MARKETING -->
+<div class="section" id="marketing">
+  <div class="sec-header">
+    <span class="sec-num">03</span>
+    <span class="sec-title">Auditoría de Marketing Digital</span>
+    <span class="crit-badge cb-media">Criticidad Media</span>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Presencia digital Néctar Morena vs. estándar marcas capilares emergentes RD</div>
+    <canvas id="chartMkt" style="max-height:260px"></canvas>
+  </div>
+
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">📱</div>
+      <div>
+        <div class="finding-title">290 seguidores con presencia visual de marca de 10,000 — brecha crítica</div>
+        <div class="finding-desc">La calidad del contenido de Néctar Morena está en el nivel de marcas con bases de entre 5,000 y 15,000 seguidores. El feed, la estética, los resultados antes-después y el packaging son de nivel profesional real. La audiencia de 290 seguidores no refleja la calidad del producto ni del contenido — refleja la falta de un sistema de crecimiento activo. Esto es una oportunidad, no un problema del producto.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">🌐</div>
+      <div>
+        <div class="finding-title">Sin tienda online — dependencia total de Instagram y WhatsApp</div>
+        <div class="finding-desc">Todas las ventas pasan por conversación directa con las socias. Sin catálogo digital independiente ni pasarela de pago, el proceso de compra requiere tiempo de atención manual por cada pedido. A medida que el volumen crezca, este modelo se convierte en un cuello de botella operativo. Una tienda básica en Shopify o Instagram Shopping elimina esta fricción.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">🎯</div>
+      <div>
+        <div class="finding-title">Publicidad en Meta Ads activa pero sin estrategia estructurada de captación</div>
+        <div class="finding-desc">Se invierte en promoción de reels pero sin un embudo claro: anuncio → perfil → link de compra → conversión. Si el tráfico pagado llega al perfil y no encuentra una forma clara de comprar inmediatamente, la inversión genera visitas pero no ventas. La solución es definir un flujo de conversión explícito antes de aumentar el presupuesto.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">🗣️</div>
+      <div>
+        <div class="finding-title">Referidos son la principal fuente de ventas — sin sistema que los amplifique</div>
+        <div class="finding-desc">Los referidos orgánicos funcionan, lo que confirma que el producto genera satisfacción real. Sin embargo, no existe un programa formal que incentive a las clientas actuales a recomendar activamente. Un programa simple — descuento o producto adicional por referido que compre — puede multiplicar este canal sin costo publicitario.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✓</div>
+      <div>
+        <div class="finding-title">Identidad visual y contenido de nivel profesional</div>
+        <div class="finding-desc">La paleta verde oliva, el packaging en vidrio ámbar, los resultados antes-después documentados y la coherencia estética del feed son activos de marca reales. Pocas marcas emergentes tienen este nivel de consistencia visual sin una agencia detrás. Es la base más sólida sobre la que construir el crecimiento.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+
+    <div class="finding" data-sev="ok">
+      <div class="finding-icon">✓</div>
+      <div>
+        <div class="finding-title">Presencia en Instagram y WhatsApp con acceso directo al número de pedidos</div>
+        <div class="finding-desc">El perfil tiene el link directo a WhatsApp y el acceso a mensajes directos desde la bio. El punto de contacto para comprar está visible y funcional.</div>
+      </div>
+      <span class="finding-sev sev-ok">Correcto</span>
+    </div>
+  </div>
+
+  <div class="actions-grid">
+    <div>
+      <div class="ag-label">Esta semana</div>
+      <ul class="ag-list">
+        <li>Definir el flujo de conversión explícito para los anuncios: anuncio → bio → mensaje directo o link de catálogo → pedido</li>
+        <li>Activar Instagram Shopping con el catálogo de los dos productos</li>
+        <li>Lanzar programa de referidos: clienta que recomienda y su contacto compra recibe un beneficio concreto</li>
+      </ul>
+    </div>
+    <div>
+      <div class="ag-label">Mes 1–2</div>
+      <ul class="ag-list">
+        <li>Crear tienda básica en Shopify o similar con los dos productos y pasarela de pago integrada</li>
+        <li>Establecer estrategia de contenido semanal: 3 reels de proceso o resultados, 2 fotos de producto, 1 testimonio</li>
+        <li>Solicitar reseñas escritas a clientas satisfechas para publicar como contenido de prueba social</li>
+        <li>Evaluar colaboraciones con creadoras de contenido capilar en RD con audiencias de 5,000 a 20,000 seguidores</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 04 LEGAL -->
+<div class="section" id="legal">
+  <div class="sec-header">
+    <span class="sec-num">04</span>
+    <span class="sec-title">Supervisión Legal</span>
+    <span class="crit-badge cb-alta">Criticidad Alta</span>
+  </div>
+
+  <div class="legal-alert">
+    <div class="legal-alert-title">Sin registro sanitario — infracción activa en la venta de cosméticos</div>
+    <div class="legal-alert-desc">La Ley 6–67 de RD y las regulaciones del Ministerio de Salud Pública establecen que todo producto cosmético comercializado en el país debe tener registro sanitario vigente. Vender sin este registro expone a Néctar Morena a decomiso de productos, multas, cierre preventivo del negocio y responsabilidad personal de las socias. Este es el riesgo legal más urgente del negocio y debe ser atendido antes de cualquier expansión de canales de venta.</div>
+  </div>
+
+  <div class="legal-alert">
+    <div class="legal-alert-title">Sin RNC ni registro mercantil — operación completamente informal</div>
+    <div class="legal-alert-desc">Sin registro formal, Néctar Morena no puede emitir comprobantes fiscales, abrir cuentas empresariales, acceder a financiamiento institucional ni proteger legalmente el nombre de la marca. A medida que el negocio escale y sea más visible, la exposición aumenta. La formalización también permite deducir gastos de producción y reducir la carga fiscal futura.</div>
+  </div>
+
+  <div class="legal-alert">
+    <div class="legal-alert-title">Nombre de marca no registrado — riesgo de usurpación</div>
+    <div class="legal-alert-desc">Néctar Morena es una marca con identidad visual diferenciada y reconocimiento creciente. Sin registro de marca ante la Oficina Nacional de la Propiedad Industrial (ONAPI), cualquier tercero puede registrarla primero y reclamar derechos sobre el nombre. El registro de marca en RD es un proceso accesible y relativamente económico frente al riesgo que representa no tenerlo.</div>
+  </div>
+
+  <div class="legal-ok">
+    <div class="legal-ok-title">Protocolos de higiene aplicados — base para certificación futura</div>
+    <div class="legal-ok-desc">Las prácticas actuales de manufactura (guantes, mascarillas, gorros, desinfección con alcohol) son el punto de partida correcto para el proceso de registro sanitario. No se parte de cero — se documenta lo que ya se hace.</div>
+  </div>
+
+  <div class="legal-ok">
+    <div class="legal-ok-title">Fórmulas documentadas — requisito clave para el registro sanitario</div>
+    <div class="legal-ok-desc">Tener las fórmulas escritas y estandarizadas es uno de los requisitos centrales del proceso de registro ante el Ministerio de Salud. Este trabajo ya está hecho.</div>
+  </div>
+
+  <p style="font-size:13px;color:var(--ink2);line-height:1.7;margin-top:16px;padding:14px 16px;background:var(--cream-dark);border-left:3px solid var(--olive-light)">MCO Auditoría recomienda iniciar el proceso de registro sanitario y formalización de inmediato a través de nuestra firma legal afiliada, con descuento exclusivo para clientes. El proceso puede hacerse en paralelo con la operación actual sin interrumpir las ventas.</p>
+</div>
+
+<!-- 05 RIESGOS -->
+<div class="section" id="riesgos">
+  <div class="sec-header">
+    <span class="sec-num">05</span>
+    <span class="sec-title">Análisis de Riesgos</span>
+  </div>
+  <div class="findings">
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">⚠</div>
+      <div>
+        <div class="finding-title">R1 · Cierre por venta de cosméticos sin registro sanitario</div>
+        <div class="finding-desc">Probabilidad: Alta si el negocio crece en visibilidad · Impacto: Muy alto. A mayor alcance en redes, mayor probabilidad de que una denuncia de competidor o inspección de Salud Pública detecte la irregularidad. Mitigación: iniciar el proceso de registro sanitario esta semana.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="critico">
+      <div class="finding-icon">⚠</div>
+      <div>
+        <div class="finding-title">R2 · Reacción adversa de una clienta sin respaldo legal</div>
+        <div class="finding-desc">Probabilidad: Baja-Media · Impacto: Alto. Sin registro sanitario ni empresa formal, una clienta que reporte reacción alérgica o daño al producto tiene una posición legal fuerte frente a las socias personalmente. El registro sanitario y la formalización empresarial son la protección contra este escenario.</div>
+      </div>
+      <span class="finding-sev sev-critico">Crítico</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">⚠</div>
+      <div>
+        <div class="finding-title">R3 · Conflicto entre socias sin acuerdo societario escrito</div>
+        <div class="finding-desc">Probabilidad: Media · Impacto: Alto. Sin un acuerdo entre socias que defina participaciones, roles, decisiones y protocolos de salida, cualquier desacuerdo puede paralizar o disolver el negocio. Mitigación: formalizar el acuerdo societario durante el proceso de registro de la empresa.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+    <div class="finding" data-sev="medio">
+      <div class="finding-icon">⚠</div>
+      <div>
+        <div class="finding-title">R4 · Copia de fórmula por parte de terceros</div>
+        <div class="finding-desc">Probabilidad: Media · Impacto: Medio. El producto tiene demanda demostrada. Sin registro de marca ni secreto comercial formalizado, una tercera persona con acceso a la fórmula podría replicarla. Mitigación: registro de marca en ONAPI y cláusulas de confidencialidad si se incorporan colaboradores.</div>
+      </div>
+      <span class="finding-sev sev-medio">Medio</span>
+    </div>
+  </div>
+</div>
+
+<!-- 06 BENCHMARK -->
+<div class="section" id="benchmark">
+  <div class="sec-header">
+    <span class="sec-num">06</span>
+    <span class="sec-title">Benchmarking Sectorial</span>
+  </div>
+  <p style="font-size:13px;color:var(--ink3);margin-bottom:20px;font-family:var(--mono)">Estimaciones para marcas de cosméticos capilares artesanales y emergentes en República Dominicana.</p>
+  <div style="overflow-x:auto">
+  <table class="bench-table">
+    <thead><tr><th>Métrica</th><th>Néctar Morena</th><th>Estándar marcas emergentes RD</th><th>Diagnóstico</th></tr></thead>
+    <tbody>
+      <tr><td>Tasa de conversión de inventario</td><td class="cell-warn">50%</td><td>70–85%</td><td>Por debajo</td></tr>
+      <tr><td>Margen bruto estimado</td><td class="cell-ok">50%+</td><td>40–60%</td><td>Correcto</td></tr>
+      <tr><td>Seguidores Instagram</td><td class="cell-bad">290</td><td>1,000–5,000 (año 1–2)</td><td>Por debajo</td></tr>
+      <tr><td>Calidad visual del contenido</td><td class="cell-ok">Alta</td><td>Media-Alta</td><td>Por encima</td></tr>
+      <tr><td>Tienda online propia</td><td class="cell-bad">No</td><td>En desarrollo</td><td>Pendiente</td></tr>
+      <tr><td>Registro sanitario</td><td class="cell-bad">No</td><td>En proceso</td><td>Crítico</td></tr>
+      <tr><td>RNC / registro formal</td><td class="cell-bad">No</td><td>Parcial</td><td>Crítico</td></tr>
+      <tr><td>Separación finanzas empresa/personal</td><td class="cell-bad">No</td><td>Parcial</td><td>Crítico</td></tr>
+      <tr><td>Fórmulas documentadas</td><td class="cell-ok">Si</td><td>Variable</td><td>Correcto</td></tr>
+      <tr><td>Programa de referidos formal</td><td class="cell-bad">No</td><td>Variable</td><td>Oportunidad</td></tr>
+      <tr><td>Publicidad digital pagada</td><td class="cell-ok">Si (activa)</td><td>Ocasional</td><td>Correcto</td></tr>
+      <tr><td>Protocolos de higiene producción</td><td class="cell-ok">Si</td><td>Variable</td><td>Correcto</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="chart-wrap" style="margin-top:24px">
+    <div class="chart-title">Radar: Néctar Morena vs. estándar marcas emergentes (0–100)</div>
+    <canvas id="chartRadar" style="max-height:300px"></canvas>
+  </div>
+</div>
+
+<!-- 07 OPORTUNIDADES -->
+<div class="section" id="oportunidades">
+  <div class="sec-header">
+    <span class="sec-num">07</span>
+    <span class="sec-title">Oportunidades de Crecimiento</span>
+  </div>
+  <div class="opp-grid">
+    <div class="opp-card">
+      <span class="opp-num">01</span>
+      <div class="opp-area">Marketing</div>
+      <div class="opp-title">Programa de referidos formalizado</div>
+      <div class="opp-desc">Las clientas actuales ya recomiendan el producto de forma orgánica. Un incentivo concreto puede triplicar ese comportamiento. Ejemplo: quien refiere a una clienta que compra recibe un descuento o un producto adicional en su próximo pedido.</div>
+      <div class="opp-tags"><span class="kc-tag tag-bajo">Esfuerzo bajo</span><span class="kc-tag tag-alto">Impacto alto</span></div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-num">02</span>
+      <div class="opp-area">Operativo</div>
+      <div class="opp-title">Eliminar los periodos sin inventario</div>
+      <div class="opp-desc">Con el mismo volumen de producción actual, elevar la tasa de disponibilidad de producto del 50% al 80% del mes aumenta los ingresos en RD$22,500 mensuales sin producir ni una unidad adicional. Es la oportunidad financiera más inmediata.</div>
+      <div class="opp-tags"><span class="kc-tag tag-bajo">Esfuerzo bajo</span><span class="kc-tag tag-alto">Impacto alto</span></div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-num">03</span>
+      <div class="opp-area">Marketing</div>
+      <div class="opp-title">Colaboraciones con creadoras capilares</div>
+      <div class="opp-desc">Identificar 5 cuentas de cuidado capilar en RD con audiencias de 5,000 a 20,000 seguidores y proponer colaboraciones de producto a cambio de contenido. Una sola colaboración bien ejecutada puede generar 50 a 150 seguidores nuevos altamente calificados.</div>
+      <div class="opp-tags"><span class="kc-tag tag-medio">Esfuerzo medio</span><span class="kc-tag tag-alto">Impacto alto</span></div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-num">04</span>
+      <div class="opp-area">Comercial</div>
+      <div class="opp-title">Tienda online con pasarela de pago</div>
+      <div class="opp-desc">Una tienda en Shopify o similar elimina la fricción de compra manual y permite vender las 24 horas sin atención directa. Con el nivel de contenido que ya tiene la marca, el tráfico existe — falta el destino correcto para convertirlo en ventas.</div>
+      <div class="opp-tags"><span class="kc-tag tag-medio">Esfuerzo medio</span><span class="kc-tag tag-alto">Impacto alto</span></div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-num">05</span>
+      <div class="opp-area">Comercial</div>
+      <div class="opp-title">Distribución en salones de belleza</div>
+      <div class="opp-desc">Santiago tiene decenas de salones de belleza con clientas que buscan exactamente el producto de Néctar Morena. Un acuerdo de consignación o venta mayorista con 5 a 10 salones genera un canal de distribución físico sin costo publicitario adicional.</div>
+      <div class="opp-tags"><span class="kc-tag tag-medio">Esfuerzo medio</span><span class="kc-tag tag-medio">Impacto medio</span></div>
+    </div>
+    <div class="opp-card">
+      <span class="opp-num">06</span>
+      <div class="opp-area">Producto</div>
+      <div class="opp-title">Kit duo como producto de regalo</div>
+      <div class="opp-desc">Un paquete que combine el aceite y el gotero a un precio ligeramente menor que la suma individual se posiciona naturalmente como regalo, aumenta el ticket promedio y reduce el costo de envío por unidad. El contenido que ya tienen con el kit en caja con lazo lo anticipa.</div>
+      <div class="opp-tags"><span class="kc-tag tag-bajo">Esfuerzo bajo</span><span class="kc-tag tag-medio">Impacto medio</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 08 PLAN -->
+<div class="section" id="plan">
+  <div class="sec-header">
+    <span class="sec-num">08</span>
+    <span class="sec-title">Plan de Acción</span>
+  </div>
+  <div class="kanban">
+    <div class="kanban-col">
+      <div class="kanban-col-header">Esta semana — Urgente</div>
+      <div class="kanban-card">
+        <div class="kc-title">Iniciar proceso de registro sanitario</div>
+        <div class="kc-desc">Contactar al Ministerio de Salud o a la firma legal afiliada de MCO para iniciar el expediente. Las fórmulas ya están documentadas — es el requisito más importante que ya se tiene.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Abrir cuenta bancaria empresarial</div>
+        <div class="kc-desc">Separar completamente los ingresos del negocio de las finanzas personales de las socias. Todos los pagos de ventas deben ingresar a esa cuenta desde esta semana.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Establecer punto de reposición de inventario</div>
+        <div class="kc-desc">Definir que cuando queden 30 unidades disponibles se inicia la próxima producción, sin esperar a que se agote. Esto elimina los periodos sin producto.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Calcular costo unitario exacto por producto</div>
+        <div class="kc-desc">Usando los registros existentes, determinar el costo real de producción del aceite y del gotero por separado. Esta información es la base de todas las decisiones financieras futuras.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header">Mes 1–2 — Crecimiento</div>
+      <div class="kanban-card">
+        <div class="kc-title">Lanzar programa de referidos</div>
+        <div class="kc-desc">Definir el incentivo (descuento, producto adicional, envio gratis) y comunicarlo a todas las clientas actuales por WhatsApp e Instagram. El canal de referidos ya funciona — este paso lo amplifica.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Activar Instagram Shopping</div>
+        <div class="kc-desc">Crear el catálogo de los dos productos en Instagram para que las clientas puedan comprar directamente desde las publicaciones sin necesidad de escribir por WhatsApp primero.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-medio">Esfuerzo medio</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Calificar proveedor secundario de empaques</div>
+        <div class="kc-desc">Identificar y negociar condiciones con al menos un proveedor alternativo en Santiago o Santo Domingo para eliminar el riesgo de desabasto de materiales de empaque.</div>
+        <div class="kc-tags"><span class="kc-tag tag-medio">Impacto medio</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Iniciar registro de marca en ONAPI</div>
+        <div class="kc-desc">Proteger el nombre Néctar Morena ante la Oficina Nacional de la Propiedad Industrial. Proceso accesible que protege el activo de marca más valioso del negocio.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-medio">Esfuerzo medio</span></div>
+      </div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header">Mes 3–6 — Escala</div>
+      <div class="kanban-card">
+        <div class="kc-title">Crear tienda online propia</div>
+        <div class="kc-desc">Shopify o WooCommerce con los dos productos, pasarela de pago y envíos integrados. Permite vender sin atención manual y escalar sin aumentar la carga operativa de las socias.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-alto">Esfuerzo alto</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Distribución en salones de belleza de Santiago</div>
+        <div class="kc-desc">Propuesta de consignación a 5 a 10 salones. El producto entra a un canal físico con clientas altamente calificadas sin costo de publicidad adicional.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-medio">Esfuerzo medio</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Lanzar kit duo como producto de temporada</div>
+        <div class="kc-desc">Empaque combinado del aceite y el gotero a precio especial. Posicionamiento como regalo ideal. Aumenta el ticket promedio y genera contenido natural de unboxing.</div>
+        <div class="kc-tags"><span class="kc-tag tag-medio">Impacto medio</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+      <div class="kanban-card">
+        <div class="kc-title">Auditoría de seguimiento a 90 días</div>
+        <div class="kc-desc">Revisar: tasa de conversion de inventario, crecimiento de seguidores, ingresos reales con finanzas separadas, estado del registro sanitario y avance del plan de acción.</div>
+        <div class="kc-tags"><span class="kc-tag tag-alto">Impacto alto</span><span class="kc-tag tag-bajo">Esfuerzo bajo</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">
+  <div>
+    <div class="footer-brand">MCO Auditoría<span>Reporte confidencial · Junio 2026</span></div>
+  </div>
+  <button class="footer-btn" onclick="window.print()">Descargar PDF</button>
+</div>
+</main>
+
+<script>
+function toggleTheme(){
+  const t=document.body.dataset.theme==='dark'?'light':'dark';
+  document.body.dataset.theme=t;
+  try{localStorage.setItem('mco-theme',t)}catch(e){}
+  updateColors();
+}
+try{const s=localStorage.getItem('mco-theme');if(s)document.body.dataset.theme=s;}catch(e){}
+
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  const p=(s.scrollTop||document.body.scrollTop)/(s.scrollHeight-s.clientHeight)*100;
+  document.getElementById('progress-bar').style.width=p+'%';
+});
+
+const secs=['hero','veredicto','operativo','financiero','marketing','legal','riesgos','benchmark','oportunidades','plan'];
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      const a=document.querySelector('.nav-item[data-sec="'+e.target.id+'"]');
+      if(a)a.classList.add('active');
+    }
+  });
+},{threshold:0.2});
+secs.forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+
+function filterFindings(sev,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.finding').forEach(f=>{
+    f.style.display=(sev==='all'||f.dataset.sev===sev)?'grid':'none';
+  });
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  const all=document.querySelectorAll('.finding');
+  document.getElementById('count-red').textContent=[...all].filter(f=>f.dataset.sev==='critico').length;
+  document.getElementById('count-amber').textContent=[...all].filter(f=>f.dataset.sev==='medio').length;
+  document.getElementById('count-green').textContent=[...all].filter(f=>f.dataset.sev==='ok').length;
+  document.getElementById('count-total').textContent=all.length;
+});
+
+const TARGET=52;
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    const needle=document.getElementById('gauge-needle');
+    const fill=document.getElementById('gauge-fill');
+    const num=document.getElementById('gauge-num');
+    needle.style.transform='rotate('+(-90+(TARGET/100)*180)+'deg)';
+    fill.style.strokeDashoffset=283*(1-TARGET/100);
+    let cur=0;const iv=setInterval(()=>{num.textContent=++cur;if(cur>=TARGET)clearInterval(iv);},20);
+  },400);
+});
+
+function textColor(){return document.body.dataset.theme==='dark'?'#C4BFA8':'#3A3A2E';}
+function gridColor(){return document.body.dataset.theme==='dark'?'#2A2A1E':'#DDD6C4';}
+
+let c1,c2,c3,c4;
+window.addEventListener('DOMContentLoaded',()=>{
+  const olive='#3D5227',oliveLt='#5A7A3A',amber='#8A7020',red='#A84C2A',neutral='#D9CDB8';
+
+  c1=new Chart(document.getElementById('chartAreas').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Operativo','Financiero','Marketing','Legal','Riesgos','Potencial'],
+      datasets:[{data:[62,45,58,22,40,85],backgroundColor:[amber,red,amber,red,amber,oliveLt],borderRadius:2,borderSkipped:false}]},
+    options:{responsive:true,indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+' / 100'}}},
+      scales:{x:{max:100,grid:{color:gridColor()},ticks:{color:textColor()}},y:{grid:{display:false},ticks:{color:textColor()}}}}
+  });
+
+  c2=new Chart(document.getElementById('chartFin').getContext('2d'),{
+    type:'bar',
+    data:{labels:['50% conv. (actual)','65% conv.','75% conv.','80% conv. (meta)'],
+      datasets:[{label:'Ingreso estimado RD$',data:[37500,48750,56250,60000],backgroundColor:[red,amber,amber,oliveLt],borderRadius:2,borderSkipped:false}]},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'RD$'+ctx.raw.toLocaleString()}}},
+      scales:{x:{grid:{color:gridColor()},ticks:{color:textColor()}},y:{grid:{color:gridColor()},ticks:{color:textColor(),callback:v=>'RD$'+(v/1000)+'k'}}}}
+  });
+
+  c3=new Chart(document.getElementById('chartMkt').getContext('2d'),{
+    type:'bar',
+    data:{labels:['Calidad visual','Publicidad pagada','Audiencia','Tienda online','Prog. referidos','Prueba social'],
+      datasets:[
+        {label:'Néctar Morena',data:[90,55,18,0,10,50],backgroundColor:olive,borderRadius:2,borderSkipped:false},
+        {label:'Estándar emergentes RD',data:[60,50,65,45,55,65],backgroundColor:neutral,borderRadius:2,borderSkipped:false}
+      ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:textColor()}}},
+      scales:{x:{grid:{color:gridColor()},ticks:{color:textColor()}},y:{max:100,grid:{color:gridColor()},ticks:{color:textColor(),callback:v=>v+'%'}}}}
+  });
+
+  c4=new Chart(document.getElementById('chartRadar').getContext('2d'),{
+    type:'radar',
+    data:{labels:['Operativo','Financiero','Marketing','Legal','Producto','Potencial'],
+      datasets:[
+        {label:'Néctar Morena',data:[62,45,58,22,85,85],borderColor:olive,backgroundColor:olive+'33',pointBackgroundColor:olive,borderWidth:2},
+        {label:'Estándar sector',data:[65,65,65,55,60,70],borderColor:neutral,backgroundColor:neutral+'33',pointBackgroundColor:neutral,borderWidth:2,borderDash:[4,4]}
+      ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:textColor()}}},
+      scales:{r:{min:0,max:100,grid:{color:gridColor()},angleLines:{color:gridColor()},pointLabels:{color:textColor()},ticks:{backdropColor:'transparent',color:textColor()}}}}
+  });
+});
+
+function updateColors(){
+  [c1,c2,c3,c4].forEach(ch=>{
+    if(!ch)return;
+    if(ch.config.type==='radar'){
+      ch.options.scales.r.grid.color=gridColor();
+      ch.options.scales.r.angleLines.color=gridColor();
+      ch.options.scales.r.pointLabels.color=textColor();
+      ch.options.scales.r.ticks.color=textColor();
+    }else{
+      if(ch.options.scales.x){ch.options.scales.x.grid.color=gridColor();ch.options.scales.x.ticks.color=textColor();}
+      if(ch.options.scales.y){ch.options.scales.y.grid.color=gridColor();ch.options.scales.y.ticks.color=textColor();}
+    }
+    if(ch.options.plugins&&ch.options.plugins.legend)ch.options.plugins.legend.labels.color=textColor();
+    ch.update();
+  });
+}
+window.addEventListener('beforeprint',()=>{document.querySelectorAll('.finding').forEach(f=>f.style.display='grid');});
+</script>
+</body>
+</html>
